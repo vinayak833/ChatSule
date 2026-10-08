@@ -55,8 +55,7 @@ export const useSocketStore = create((set, get) => ({
 
     if (!isAuthenticated || !token) return;
 
-    // Connect to the same port as backend (since it's a unified express app served on port 3000)
-    // AI Studio maps all traffic onto "/" so connecting to window.location.origin is perfect!
+    // Connect to the same port as backend (unified express app or client host)
     const socketInstance = io(window.location.origin, {
       auth: { token },
       transports: ['websocket'], // Prefer pure WebSockets

@@ -56,8 +56,7 @@ class DbService {
         { name: "Ada Lovelace", email: "ada@example.com", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150" },
         { name: "Alan Turing", email: "alan@example.com", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150" },
         { name: "Grace Hopper", email: "grace@example.com", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&h=150" },
-        { name: "Alex Morgan", email: "alex@example.com", avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=150&h=150" },
-        { name: "Gemini AI Assistant", email: "gemini@example.com", avatar: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=150&h=150" }
+        { name: "Alex Morgan", email: "alex@example.com", avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=150&h=150" }
       ];
       for (const du of demoUsers) {
         const existing = await DBUser.findOne({ email: du.email });
@@ -83,22 +82,20 @@ class DbService {
   // Pre-seed some mock users for the Demo mode so users can chat immediately!
   static seedFallbackData() {
     if (this.memUsers.length > 0) return;
+    const defaultPasswordHash = bcrypt.hashSync("password123", 10);
     const defaultUsers = [
-      { id: "usr-1", name: "Ada Lovelace", email: "ada@example.com", passwordHash: "hash", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() },
-      { id: "usr-2", name: "Alan Turing", email: "alan@example.com", passwordHash: "hash", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150", status: "offline", lastSeen: new Date(Date.now() - 36e5).toISOString() },
-      { id: "usr-3", name: "Grace Hopper", email: "grace@example.com", passwordHash: "hash", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&h=150", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() },
-      { id: "usr-4", name: "Gemini AI Assistant", email: "gemini@example.com", passwordHash: "hash", avatar: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=150&h=150", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() },
-      { id: "usr-5", name: "Alex Morgan", email: "alex@example.com", passwordHash: "hash", avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=150&h=150", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() }
+      { id: "usr-1", name: "Ada Lovelace", email: "ada@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() },
+      { id: "usr-2", name: "Alan Turing", email: "alan@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150", status: "offline", lastSeen: new Date(Date.now() - 36e5).toISOString() },
+      { id: "usr-3", name: "Grace Hopper", email: "grace@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&h=150", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() },
+      { id: "usr-4", name: "Alex Morgan", email: "alex@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=150&h=150", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() }
     ];
     for (const u of defaultUsers) {
-      const hash = bcrypt.hashSync("password123", 10);
-      u.passwordHash = hash;
       this.memUsers.push(u);
     }
     const conv1 = {
       id: "conv-1",
       type: "group",
-      participants: ["usr-1", "usr-2", "usr-3", "usr-4", "usr-5"],
+      participants: ["usr-1", "usr-2", "usr-3", "usr-4"],
       groupName: "Tech Innovators",
       groupAdmin: "usr-1",
       lastMessage: { text: "Welcome to our real-time group chat!", senderId: "usr-1", createdAt: (/* @__PURE__ */ new Date()).toISOString() },
