@@ -1,0 +1,27 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-indigo-50: var(--accent-light);
+  --color-indigo-100: var(--accent-light-100);
+  --color-indigo-500: var(--accent-main-500);
+  --color-indigo-600: var(--accent-main);
+  --color-indigo-700: var(--accent-hover);
+  --color-indigo-800: var(--accent-active);
+  --color-indigo-950: var(--accent-dark);
+}
+
+@variant dark (&:where(.dark, .dark *));
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  position: fixed;
+}
+

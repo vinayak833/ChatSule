@@ -1,0 +1,349 @@
+import { useEffect, useRef, useState } from "react";
+import { useCallStore } from "../store/callStore.js";
+import { useAuthStore } from "../store/authStore.js";
+import { 
+  Phone, 
+  PhoneOff, 
+  Video, 
+  VideoOff, 
+  Mic, 
+  MicOff, 
+  Lock, 
+  Volume2, 
+  Maximize2,
+  Minimize2,
+  Sparkles,
+  Loader2
+} from "lucide-react";
+
+export default function CallOverlay() {
+  const {
+    callState,
+    callType,
+    caller,
+    receiver,
+    isMuted,
+    isCameraOff,
+    connectionStatus,
+    errorMessage,
+    localStream,
+    remoteStream,
+    callDuration,
+    acceptCall,
+    rejectCall,
+    toggleMute,
+    toggleCamera,
+    endCall
+  } = useCallStore();
+
+  const localVideoRef = useRef(null);
+  const remoteVideoRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const activePeer = callState === "ringing_incoming" ? caller : receiver;
+
+  // Format call duration: HH:MM:SS or MM:SS
+  const formatDuration = (seconds) => {
+    const hrs = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    
+    const minStr = mins.toString().padStart(2, "0");
+    const secStr = secs.toString().padStart(2, "0");
+
+    if (hrs > 0) {
+      return `${hrs.toString().padStart(2, "0")}:${minStr}:${secStr}`;
+    }
+    return `${minStr}:${secStr}`;
+  };
+
+  // Bind local stream
+  useEffect(() => {
+    if (localVideoRef.current && localStream) {
+      localVideoRef.current.srcObject = localStream;
+      localVideoRef.current.play?.().catch((err) => console.log("Local video autoplay caught:", err));
+    }
+  }, [localStream, isCameraOff, callState]);
+
+  // Bind remote stream
+  useEffect(() => {
+    if (remoteVideoRef.current && remoteStream) {
+      remoteVideoRef.current.srcObject = remoteStream;
+      remoteVideoRef.current.play?.().catch((err) => console.log("Remote video autoplay caught:", err));
+    }
+  }, [remoteStream, callState]);
+
+  if (callState === "idle") return null;
+
+  return (
+    <div className="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex flex-col items-center justify-between p-6 text-slate-100 font-sans select-none animate-fade-in">
+      
+      {/* Top Bar: Connection details / Encryption badge */}
+      <div className="w-full max-w-4xl flex items-center justify-between bg-slate-900/60 border border-slate-800/80 rounded-2xl px-5 py-3.5 backdrop-blur-sm shadow-xl">
+        <div className="flex items-center gap-2 text-indigo-400 text-xs font-semibold tracking-wide uppercase">
+          <Sparkles className="h-4 w-4 animate-pulse" />
+          <span>{callType === "video" ? "HD Video Link" : "Secure Voice Link"}</span>
+        </div>
+
+        <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
+          <Lock className="h-3.5 w-3.5 text-emerald-500" />
+          <span className="text-[10px] text-emerald-500 font-bold uppercase tracking-widest">End-to-End Encrypted</span>
+        </div>
+
+        <div className="text-xs font-mono text-slate-300 bg-slate-950/50 px-3 py-1 rounded-full border border-slate-800">
+          {callState === "connected" ? formatDuration(callDuration) : connectionStatus}
+        </div>
+      </div>
+
+      {/* Main content viewport */}
+      <div className="flex-1 w-full max-w-4xl flex items-center justify-center my-6 relative overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/40 shadow-2xl">
+        
+        {/* Error Notification Alert */}
+        {errorMessage && (
+          <div className="absolute top-4 left-4 right-4 bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs py-3 px-4 rounded-xl text-center z-40 backdrop-blur-sm shadow-lg">
+            {errorMessage}
+          </div>
+        )}
+
+        {/* 1. RINGING INCOMING STATE */}
+        {callState === "ringing_incoming" && (
+          <div className="flex flex-col items-center text-center space-y-6 z-10 p-8">
+            <div className="relative">
+              {/* Outer pulsing ring wave */}
+              <div className="absolute -inset-4 rounded-full bg-indigo-500/10 animate-ping" />
+              <div className="absolute -inset-10 rounded-full bg-indigo-500/5 animate-pulse" />
+              <img
+                src={activePeer?.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(activePeer?.name || "")}`}
+                alt={activePeer?.name}
+                className="h-28 w-28 rounded-full border-4 border-indigo-500 shadow-2xl object-cover relative z-10"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+
+            <div className="space-y-1 relative z-10">
+              <h2 className="text-xl font-bold tracking-tight text-white">{activePeer?.name}</h2>
+              <p className="text-sm text-indigo-300 animate-pulse font-medium">Incoming {callType} call...</p>
+            </div>
+          </div>
+        )}
+
+        {/* 2. RINGING OUTGOING STATE */}
+        {callState === "ringing_outgoing" && (
+          <div className="flex flex-col items-center text-center space-y-6 z-10 p-8">
+            <div className="relative">
+              <div className="absolute -inset-4 rounded-full bg-indigo-500/10 animate-pulse" />
+              <img
+                src={activePeer?.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(activePeer?.name || "")}`}
+                alt={activePeer?.name}
+                className="h-28 w-28 rounded-full border-4 border-slate-700 shadow-2xl object-cover relative z-10"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+
+            <div className="space-y-1 relative z-10">
+              <h2 className="text-xl font-bold tracking-tight text-white">{activePeer?.name}</h2>
+              <p className="text-sm text-slate-400 font-medium">Calling & Ringing...</p>
+            </div>
+          </div>
+        )}
+
+        {/* 3. CONNECTED STATE */}
+        {callState === "connected" && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            
+            {/* VIDEO CALL MODE */}
+            {callType === "video" ? (
+              <div className="w-full h-full relative bg-black">
+                
+                {/* Main Remote Video Stream */}
+                <video
+                  ref={remoteVideoRef}
+                  autoPlay
+                  playsInline
+                  className={`w-full h-full ${isFullscreen ? "object-contain" : "object-cover"} transition-all duration-300`}
+                />
+
+                {!remoteStream && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-xs z-10 space-y-4 select-none">
+                    <div className="relative">
+                      <div className="absolute -inset-4 rounded-full bg-indigo-500/20 animate-ping" />
+                      <img
+                        src={activePeer?.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(activePeer?.name || "")}`}
+                        alt={activePeer?.name}
+                        className="h-24 w-24 rounded-full border-2 border-indigo-500/60 shadow-2xl object-cover relative z-10"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                    <div className="text-center space-y-1 z-10">
+                      <h3 className="text-base font-bold text-white tracking-tight">{activePeer?.name}</h3>
+                      <div className="flex items-center justify-center gap-2 text-xs text-indigo-300">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>Connecting video link...</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Local Picture-in-Picture Floating Video */}
+                <div className="absolute bottom-4 right-4 w-32 h-44 md:w-40 md:h-56 bg-slate-900 border border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl z-30 group cursor-pointer">
+                  {isCameraOff ? (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-slate-800 text-slate-400 text-[10px] font-bold p-2 text-center">
+                      <VideoOff className="h-5 w-5 mb-1.5 text-slate-500" />
+                      <span>Camera Off</span>
+                    </div>
+                  ) : (
+                    <video
+                      ref={localVideoRef}
+                      autoPlay
+                      playsInline
+                      muted
+                      className="w-full h-full object-cover [transform:scaleX(-1)]"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[10px] font-bold text-white uppercase tracking-wider">
+                    Your Stream
+                  </div>
+                </div>
+
+                {/* Fullscreen Toggle Action */}
+                <button
+                  onClick={() => setIsFullscreen(!isFullscreen)}
+                  className="absolute top-4 right-4 bg-slate-900/80 hover:bg-slate-800 text-slate-300 p-2.5 rounded-xl border border-slate-800 backdrop-blur shadow-lg transition cursor-pointer z-20"
+                  title={isFullscreen ? "Exit Fullscreen" : "Fullscreen View"}
+                >
+                  {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+                </button>
+
+                {/* Overlay indicators on the video display */}
+                {isMuted && (
+                  <div className="absolute bottom-4 left-4 flex items-center gap-2 bg-rose-500/80 text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-rose-600 backdrop-blur shadow-lg">
+                    <MicOff className="h-3.5 w-3.5" />
+                    <span>MUTED</span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* VOICE CALL MODE */
+              <div className="flex flex-col items-center justify-center space-y-6 p-8">
+                {/* Beautiful active equalizer-like rings */}
+                <div className="relative">
+                  <div className="absolute -inset-4 rounded-full bg-emerald-500/10 animate-ping" />
+                  <div className="absolute -inset-10 rounded-full bg-emerald-500/5 animate-pulse" />
+                  
+                  <img
+                    src={activePeer?.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(activePeer?.name || "")}`}
+                    alt={activePeer?.name}
+                    className="h-32 w-32 rounded-full border-4 border-emerald-500 shadow-2xl object-cover relative z-10"
+                    referrerPolicy="no-referrer"
+                  />
+                  
+                  {isMuted && (
+                    <div className="absolute -bottom-1 -right-1 bg-rose-500 border-2 border-slate-950 p-2 rounded-full text-white z-20 shadow-lg">
+                      <MicOff className="h-4 w-4" />
+                    </div>
+                  )}
+                </div>
+
+                <div className="text-center space-y-1.5">
+                  <h2 className="text-xl font-bold tracking-tight text-white">{activePeer?.name}</h2>
+                  <div className="flex items-center justify-center gap-1.5 text-xs text-emerald-400 font-semibold tracking-wider uppercase bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-1 rounded-full">
+                    <Volume2 className="h-3.5 w-3.5 animate-bounce" />
+                    <span>Voice Link Connected</span>
+                  </div>
+                </div>
+
+                {/* Hidden Audio element to bind stream for voice mode */}
+                <video
+                  ref={remoteVideoRef}
+                  autoPlay
+                  playsInline
+                  className="hidden"
+                />
+                <video
+                  ref={localVideoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="hidden"
+                />
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Bottom Bar: Action buttons and controllers */}
+      <div className="w-full max-w-md bg-slate-900/80 border border-slate-800/80 rounded-3xl p-5 backdrop-blur-md shadow-2xl flex items-center justify-center gap-6">
+        
+        {/* INCOMING ACTION CALLPAD */}
+        {callState === "ringing_incoming" ? (
+          <>
+            <button
+              onClick={rejectCall}
+              className="flex-1 flex flex-col items-center justify-center gap-2 p-3 rounded-2xl bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/20 transition-all duration-200 cursor-pointer"
+            >
+              <div className="h-11 w-11 rounded-full bg-rose-600 flex items-center justify-center shadow-lg">
+                <PhoneOff className="h-5 w-5 text-white" />
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider">Decline</span>
+            </button>
+
+            <button
+              onClick={acceptCall}
+              className="flex-1 flex flex-col items-center justify-center gap-2 p-3 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500 text-emerald-400 hover:text-white border border-emerald-500/20 transition-all duration-200 cursor-pointer"
+            >
+              <div className="h-11 w-11 rounded-full bg-emerald-600 flex items-center justify-center shadow-lg animate-bounce">
+                <Phone className="h-5 w-5 text-white" />
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider">Accept</span>
+            </button>
+          </>
+        ) : (
+          /* CONNECTED / OUTGOING ACTION BAR */
+          <>
+            {/* Microphone Mute Toggle */}
+            <button
+              onClick={toggleMute}
+              disabled={callState !== "connected"}
+              className={`h-12 w-12 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer disabled:opacity-30 ${
+                isMuted
+                  ? "bg-rose-500/25 border-rose-500 text-rose-400 hover:bg-rose-500/40"
+                  : "bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700"
+              }`}
+              title={isMuted ? "Unmute Mic" : "Mute Mic"}
+            >
+              {isMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+            </button>
+
+            {/* Video Camera Toggle (Only for Video Calls) */}
+            {callType === "video" && (
+              <button
+                onClick={toggleCamera}
+                disabled={callState !== "connected"}
+                className={`h-12 w-12 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer disabled:opacity-30 ${
+                  isCameraOff
+                    ? "bg-rose-500/25 border-rose-500 text-rose-400 hover:bg-rose-500/40"
+                    : "bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700"
+                }`}
+                title={isCameraOff ? "Turn Video On" : "Turn Video Off"}
+              >
+                {isCameraOff ? <VideoOff className="h-5 w-5" /> : <Video className="h-5 w-5" />}
+              </button>
+            )}
+
+            {/* End Call Button */}
+            <button
+              onClick={() => endCall(true)}
+              className="h-12 px-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center gap-2 border border-rose-700 shadow-lg shadow-rose-950/50 hover:shadow-rose-900/50 transition-all duration-200 cursor-pointer"
+              title="End Call"
+            >
+              <PhoneOff className="h-4 w-4" />
+              <span className="text-xs font-bold uppercase tracking-wider">End Call</span>
+            </button>
+          </>
+        )}
+      </div>
+
+    </div>
+  );
+}

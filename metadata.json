@@ -1,0 +1,6 @@
+{
+  "name": "Real-Time Chat Application",
+  "description": "A full-stack real-time chat application with 1:1 and group messaging, typing indicators, online/offline presence tracking, read receipts, and file/image sharing.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
