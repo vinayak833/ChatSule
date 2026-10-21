@@ -16,7 +16,7 @@ import { initSocketServer } from "./backend/sockets/index.js";
 async function startServer() {
   const app = express();
   const server = http.createServer(app);
-  const PORT = 3e3;
+  const PORT = process.env.PORT || 3000;
 
   // Ensure uploads directory exists
   const uploadsDir = path.join(process.cwd(), "uploads");
@@ -69,15 +69,18 @@ async function startServer() {
     });
   });
   app.use(errorMiddleware);
-  if (true) {
-    console.log("\u{1F680} Starting Vite in development mode...");
+
+  const isProduction = process.env.NODE_ENV === "production";
+
+  if (!isProduction) {
+    console.log("🚀 Starting Vite in development mode...");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa"
     });
     app.use(vite.middlewares);
   } else {
-    console.log("\u{1F4E6} Serving production static bundle...");
+    console.log("📦 Serving production static bundle...");
     const distPath = path.join(process.cwd(), "dist");
     app.use(express.static(distPath));
     app.get("*", (req, res) => {
@@ -86,8 +89,8 @@ async function startServer() {
   }
   initSocketServer(server);
   server.listen(PORT, "0.0.0.0", () => {
-    console.log(`\u{1F30D} Server running on http://0.0.0.0:${PORT}`);
-    console.log(`\u{1F527} Mode: ${"development"}`);
+    console.log(`🌍 Server running on http://0.0.0.0:${PORT}`);
+    console.log(`🔧 Mode: ${isProduction ? "production" : "development"}`);
   });
 }
 startServer().catch((err) => {
