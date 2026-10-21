@@ -1,16 +1,23 @@
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
 import { DbService } from "../services/db.service.js";
+import { JWT_CONFIG } from "../config/jwt.js";
 import { handlePresence } from "./presence.socket.js";
 import { handleTyping } from "./typing.socket.js";
 import { handleChat } from "./chat.socket.js";
-const JWT_SECRET = process.env.JWT_SECRET || "super-secret-chat-key";
+
 let ioInstance = null;
+
 function initSocketServer(httpServer) {
+  const allowedOrigins = process.env.CLIENT_URL
+    ? (process.env.CLIENT_URL.includes(",") 
+        ? process.env.CLIENT_URL.split(",").map(o => o.trim()) 
+        : process.env.CLIENT_URL)
+    : (process.env.NODE_ENV === "production" ? false : "*");
+
   const io = new Server(httpServer, {
     cors: {
-      origin: "*",
-      // Dynamic routing fallback, safe for preview proxying
+      origin: allowedOrigins,
       methods: ["GET", "POST"],
       credentials: true
     },
@@ -26,7 +33,7 @@ function initSocketServer(httpServer) {
       }
       let decoded;
       try {
-        decoded = jwt.verify(token, JWT_SECRET);
+        decoded = jwt.verify(token, JWT_CONFIG.secret);
       } catch (err) {
         return next(new Error("Authentication failed: Invalid or expired token."));
       }

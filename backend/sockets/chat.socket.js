@@ -6,19 +6,37 @@ function handleChat(io, socket) {
   const userId = user.id;
   socket.on("room:join", async ({ conversationId }) => {
     if (!conversationId) return;
-    socket.join(conversationId);
-    console.log(`\u{1F464} User ${user.name} (${userId}) joined room: ${conversationId}`);
-    const userWithSecrets = await DbService.findUserByIdWithSecrets(userId);
-    const readReceiptsEnabled = userWithSecrets?.preferences?.readReceiptsEnabled !== false;
-    DbService.markMessagesAsRead(conversationId, userId).then((updatedIds) => {
-      if (updatedIds.length > 0 && readReceiptsEnabled) {
-        io.to(conversationId).emit("message:read-receipt", {
-          conversationId,
-          userId,
-          readBy: userId
-        });
+    try {
+      const conversation = await DbService.getConversationById(conversationId);
+      if (!conversation) {
+        socket.emit("error", { message: "Conversation not found." });
+        return;
       }
-    });
+      const isParticipant = conversation.participants.some((p) => {
+        const pId = typeof p === "object" ? (p._id?.toString() || p.id) : p?.toString();
+        return pId === userId;
+      });
+      if (!isParticipant) {
+        socket.emit("error", { message: "Unauthorized: You are not a participant in this conversation." });
+        return;
+      }
+      socket.join(conversationId);
+      console.log(`👤 User ${user.name} (${userId}) joined room: ${conversationId}`);
+      const userWithSecrets = await DbService.findUserByIdWithSecrets(userId);
+      const readReceiptsEnabled = userWithSecrets?.preferences?.readReceiptsEnabled !== false;
+      DbService.markMessagesAsRead(conversationId, userId).then((updatedIds) => {
+        if (updatedIds.length > 0 && readReceiptsEnabled) {
+          io.to(conversationId).emit("message:read-receipt", {
+            conversationId,
+            userId,
+            readBy: userId
+          });
+        }
+      });
+    } catch (err) {
+      console.error("Error joining room:", err);
+      socket.emit("error", { message: "Failed to join room." });
+    }
   });
   socket.on("room:leave", ({ conversationId }) => {
     if (!conversationId) return;

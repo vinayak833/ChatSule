@@ -1,6 +1,10 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import express from "express";
 import http from "http";
 import cors from "cors";
+import helmet from "helmet";
 import path from "path";
 import fs from "fs";
 import { createServer as createViteServer } from "vite";
@@ -21,7 +25,36 @@ async function startServer() {
   }
 
   await DbService.connect();
-  app.use(cors());
+
+  const clientOrigin = process.env.CLIENT_URL
+    ? (process.env.CLIENT_URL.includes(",")
+        ? process.env.CLIENT_URL.split(",").map((o) => o.trim())
+        : process.env.CLIENT_URL)
+    : (process.env.NODE_ENV === "production" ? false : "*");
+
+  // Security headers via Helmet
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          connectSrc: ["'self'", "ws:", "wss:", "http:", "https:"],
+          imgSrc: ["'self'", "data:", "blob:", "https://images.unsplash.com", "https://api.dicebear.com"],
+          scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          fontSrc: ["'self'", "data:"]
+        }
+      },
+      crossOriginEmbedderPolicy: false
+    })
+  );
+
+  app.use(
+    cors({
+      origin: clientOrigin,
+      credentials: true
+    })
+  );
   app.use(express.json({ limit: "10mb" }));
   app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
