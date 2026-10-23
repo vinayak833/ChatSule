@@ -50,13 +50,24 @@ class DbService {
   static isMongooseConnected() {
     return this.isConnected;
   }
+  static animalAvatarFor(name = "") {
+    const animals = ["fox", "panda", "tiger", "koala", "lion", "bear", "rabbit", "cat", "dog"];
+    let hash = 0;
+    const str = String(name || "user");
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash << 5) - hash + str.charCodeAt(i);
+      hash |= 0;
+    }
+    const index = Math.abs(hash) % animals.length;
+    return `https://images.avataranimals.com/animals/transparent/${animals[index]}.webp`;
+  }
   static async seedMongoData() {
     try {
       const demoUsers = [
-        { name: "Ada Lovelace", email: "ada@example.com", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150" },
-        { name: "Alan Turing", email: "alan@example.com", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150" },
-        { name: "Grace Hopper", email: "grace@example.com", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&h=150" },
-        { name: "Alex Morgan", email: "alex@example.com", avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=150&h=150" }
+        { name: "Ada Lovelace", email: "ada@example.com", avatar: "https://images.avataranimals.com/animals/transparent/fox.webp" },
+        { name: "Alan Turing", email: "alan@example.com", avatar: "https://images.avataranimals.com/animals/transparent/tiger.webp" },
+        { name: "Grace Hopper", email: "grace@example.com", avatar: "https://images.avataranimals.com/animals/transparent/panda.webp" },
+        { name: "Alex Morgan", email: "alex@example.com", avatar: "https://images.avataranimals.com/animals/transparent/koala.webp" }
       ];
       for (const du of demoUsers) {
         const existing = await DBUser.findOne({ email: du.email });
@@ -84,10 +95,10 @@ class DbService {
     if (this.memUsers.length > 0) return;
     const defaultPasswordHash = bcrypt.hashSync("password123", 10);
     const defaultUsers = [
-      { id: "usr-1", name: "Ada Lovelace", email: "ada@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() },
-      { id: "usr-2", name: "Alan Turing", email: "alan@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150", status: "offline", lastSeen: new Date(Date.now() - 36e5).toISOString() },
-      { id: "usr-3", name: "Grace Hopper", email: "grace@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&h=150", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() },
-      { id: "usr-4", name: "Alex Morgan", email: "alex@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=150&h=150", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() }
+      { id: "usr-1", name: "Ada Lovelace", email: "ada@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.avataranimals.com/animals/transparent/fox.webp", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() },
+      { id: "usr-2", name: "Alan Turing", email: "alan@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.avataranimals.com/animals/transparent/tiger.webp", status: "offline", lastSeen: new Date(Date.now() - 36e5).toISOString() },
+      { id: "usr-3", name: "Grace Hopper", email: "grace@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.avataranimals.com/animals/transparent/panda.webp", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() },
+      { id: "usr-4", name: "Alex Morgan", email: "alex@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.avataranimals.com/animals/transparent/koala.webp", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() }
     ];
     for (const u of defaultUsers) {
       this.memUsers.push(u);
@@ -135,7 +146,7 @@ class DbService {
         name,
         email,
         password: passwordHash,
-        avatar: avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(name)}`,
+        avatar: avatar || this.animalAvatarFor(name),
         status: "offline",
         preferences: this.defaultPrefs,
         blockedUsers: [],
@@ -154,7 +165,7 @@ class DbService {
         name,
         email: email.toLowerCase(),
         passwordHash,
-        avatar: avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(name)}`,
+        avatar: avatar || this.animalAvatarFor(name),
         status: "offline",
         lastSeen: (/* @__PURE__ */ new Date()).toISOString(),
         preferences: { ...this.defaultPrefs },

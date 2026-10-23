@@ -39,7 +39,7 @@ async function startServer() {
         directives: {
           defaultSrc: ["'self'"],
           connectSrc: ["'self'", "ws:", "wss:", "http:", "https:"],
-          imgSrc: ["'self'", "data:", "blob:", "https://images.unsplash.com", "https://api.dicebear.com"],
+          imgSrc: ["'self'", "data:", "blob:", "https://images.unsplash.com", "https://api.dicebear.com", "https://images.avataranimals.com", "https://avataranimals.com"],
           scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
           styleSrc: ["'self'", "'unsafe-inline'"],
           fontSrc: ["'self'", "data:"]

@@ -3,6 +3,7 @@ import { useAuthStore } from "../store/authStore.js";
 import { useUIStore } from "../store/uiStore.js";
 import { motion, AnimatePresence } from "motion/react";
 import ImageCropperModal from "./ImageCropperModal.jsx";
+import { getAnimalAvatar } from "../utils/avatar.js";
 import {
   ArrowLeft,
   User as UserIcon,
@@ -590,8 +591,8 @@ export default function SettingsView() {
             <div className="flex items-center gap-2 px-2.5 py-2">
               <div className="relative">
                 <img
-    src={user?.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(user?.name || "")}`}
-    alt="avatar"
+                  src={user?.avatar || getAnimalAvatar(user?.name)}
+                  alt="avatar"
     className="h-9 w-9 rounded-full object-cover border border-slate-200 dark:border-slate-700 bg-slate-100"
   />
                 <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900" />
@@ -634,7 +635,7 @@ export default function SettingsView() {
                 <form onSubmit={handleSaveProfile} className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800/40 shadow-sm space-y-5">
                   <div className="flex items-center gap-5 pb-4 border-b border-slate-100 dark:border-slate-800/40">
                     <img
-                      src={avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(name || "default")}`}
+                      src={avatar || getAnimalAvatar(name || "default")}
                       alt="avatar"
                       className="h-16 w-16 rounded-full object-cover border border-slate-200 dark:border-slate-700 bg-slate-100 shrink-0"
                     />

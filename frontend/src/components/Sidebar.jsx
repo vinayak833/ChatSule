@@ -3,6 +3,7 @@ import { useAuthStore } from "../store/authStore.js";
 import { useChatStore } from "../store/chatStore.js";
 import { useSocketStore } from "../store/socketStore.js";
 import { useUIStore } from "../store/uiStore.js";
+import { getAnimalAvatar } from "../utils/avatar.js";
 import {
   Search,
   MessageSquare,
@@ -259,8 +260,8 @@ export default function Sidebar() {
         <div className="flex items-center gap-3 min-w-0">
           <div className="relative shrink-0">
             <img
-    src={user?.avatar || "https://api.dicebear.com/7.x/adventurer/svg?seed=fallback"}
-    alt={user?.name}
+              src={user?.avatar || getAnimalAvatar(user?.name)}
+              alt={user?.name}
     className="h-10 w-10 rounded-full object-cover border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
     referrerPolicy="no-referrer"
   />
@@ -444,8 +445,8 @@ export default function Sidebar() {
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <div className="relative shrink-0">
                           <img
-      src={su.avatar || "https://api.dicebear.com/7.x/adventurer/svg?seed=fallback"}
-      alt={su.name}
+                            src={su.avatar || getAnimalAvatar(su.name)}
+                            alt={su.name}
       className="h-9 w-9 rounded-full object-cover bg-slate-100 border border-slate-200"
       referrerPolicy="no-referrer"
     />
@@ -535,8 +536,8 @@ export default function Sidebar() {
                 
                 <div className="flex items-center gap-2.5">
                   <img
-    src={quickAddFoundUser.avatar || "https://api.dicebear.com/7.x/adventurer/svg?seed=fallback"}
-    alt={quickAddFoundUser.name}
+                    src={quickAddFoundUser.avatar || getAnimalAvatar(quickAddFoundUser.name)}
+                    alt={quickAddFoundUser.name}
     className="h-9 w-9 rounded-full object-cover border border-slate-200 bg-slate-100"
     referrerPolicy="no-referrer"
   />
@@ -588,8 +589,8 @@ export default function Sidebar() {
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div className="relative shrink-0">
                                 <img
-      src={u.avatar || "https://api.dicebear.com/7.x/adventurer/svg?seed=fallback"}
-      alt={u.name}
+                                  src={u.avatar || getAnimalAvatar(u.name)}
+                                  alt={u.name}
       className="h-8 w-8 rounded-full object-cover border border-slate-200 bg-slate-100"
       referrerPolicy="no-referrer"
     />
@@ -683,7 +684,7 @@ export default function Sidebar() {
       }
       return sorted.map((c) => {
         let displayTitle = c.groupName || "Chat Room";
-        let displayAvatar = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=150&h=150";
+        let displayAvatar = getAnimalAvatar("chat");
         let isOnline = false;
         if (c.type === "direct") {
           const other = c.participants.find((p) => p.id !== user?.id);
@@ -830,8 +831,8 @@ export default function Sidebar() {
     >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <img
-      src={au.avatar || "https://api.dicebear.com/7.x/adventurer/svg?seed=fallback"}
-      alt={au.name}
+                              src={au.avatar || getAnimalAvatar(au.name)}
+                              alt={au.name}
       className="h-7 w-7 rounded-full object-cover border border-slate-200 bg-slate-100"
       referrerPolicy="no-referrer"
     />

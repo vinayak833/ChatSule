@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCallStore } from "../store/callStore.js";
 import { useAuthStore } from "../store/authStore.js";
+import { getAnimalAvatar } from "../utils/avatar.js";
 import { 
   Phone, 
   PhoneOff, 
@@ -113,7 +114,7 @@ export default function CallOverlay() {
               <div className="absolute -inset-4 rounded-full bg-indigo-500/10 animate-ping" />
               <div className="absolute -inset-10 rounded-full bg-indigo-500/5 animate-pulse" />
               <img
-                src={activePeer?.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(activePeer?.name || "")}`}
+                src={activePeer?.avatar || getAnimalAvatar(activePeer?.name)}
                 alt={activePeer?.name}
                 className="h-28 w-28 rounded-full border-4 border-indigo-500 shadow-2xl object-cover relative z-10"
                 referrerPolicy="no-referrer"
@@ -133,7 +134,7 @@ export default function CallOverlay() {
             <div className="relative">
               <div className="absolute -inset-4 rounded-full bg-indigo-500/10 animate-pulse" />
               <img
-                src={activePeer?.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(activePeer?.name || "")}`}
+                src={activePeer?.avatar || getAnimalAvatar(activePeer?.name)}
                 alt={activePeer?.name}
                 className="h-28 w-28 rounded-full border-4 border-slate-700 shadow-2xl object-cover relative z-10"
                 referrerPolicy="no-referrer"
@@ -168,7 +169,7 @@ export default function CallOverlay() {
                     <div className="relative">
                       <div className="absolute -inset-4 rounded-full bg-indigo-500/20 animate-ping" />
                       <img
-                        src={activePeer?.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(activePeer?.name || "")}`}
+                        src={activePeer?.avatar || getAnimalAvatar(activePeer?.name)}
                         alt={activePeer?.name}
                         className="h-24 w-24 rounded-full border-2 border-indigo-500/60 shadow-2xl object-cover relative z-10"
                         referrerPolicy="no-referrer"
@@ -231,7 +232,7 @@ export default function CallOverlay() {
                   <div className="absolute -inset-10 rounded-full bg-emerald-500/5 animate-pulse" />
                   
                   <img
-                    src={activePeer?.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(activePeer?.name || "")}`}
+                    src={activePeer?.avatar || getAnimalAvatar(activePeer?.name)}
                     alt={activePeer?.name}
                     className="h-32 w-32 rounded-full border-4 border-emerald-500 shadow-2xl object-cover relative z-10"
                     referrerPolicy="no-referrer"

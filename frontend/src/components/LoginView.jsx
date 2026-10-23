@@ -13,14 +13,9 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "../store/authStore.js";
 
-const AVATAR_PRESETS = [
-  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150",
-  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150",
-  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&h=150",
-  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&h=150",
-  "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&h=150",
-  "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=150&h=150"
-];
+import { ANIMAL_AVATAR_URLS } from "../utils/avatar.js";
+
+const AVATAR_PRESETS = ANIMAL_AVATAR_URLS;
 
 const DEMO_ACCOUNTS = [
   {
@@ -28,21 +23,21 @@ const DEMO_ACCOUNTS = [
     name: "Ada Lovelace",
     email: "ada@example.com",
     password: "password123",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150"
+    avatar: "https://images.avataranimals.com/animals/transparent/fox.webp"
   },
   {
     id: "usr-2",
     name: "Alan Turing",
     email: "alan@example.com",
     password: "password123",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150"
+    avatar: "https://images.avataranimals.com/animals/transparent/tiger.webp"
   },
   {
     id: "usr-3",
     name: "Grace Hopper",
     email: "grace@example.com",
     password: "password123",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&h=150"
+    avatar: "https://images.avataranimals.com/animals/transparent/panda.webp"
   }
 ];
 

@@ -3,6 +3,7 @@ import { useAuthStore } from "../store/authStore.js";
 import { useChatStore } from "../store/chatStore.js";
 import { useSocketStore } from "../store/socketStore.js";
 import { useCallStore } from "../store/callStore.js";
+import { getAnimalAvatar } from "../utils/avatar.js";
 import {
   Send,
   Paperclip,
@@ -450,7 +451,7 @@ export default function ChatWindow() {
   };
   const otherParticipant = activeConversation?.type === "direct" ? activeConversation.participants.find((p) => p.id !== user?.id) : null;
   let chatTitle = activeConversation?.groupName || "Chat Window";
-  let chatAvatar = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=150&h=150";
+  let chatAvatar = getAnimalAvatar("chat");
   let isOtherOnline = false;
   let statusCaption = "";
   if (activeConversation) {
@@ -652,8 +653,8 @@ export default function ChatWindow() {
     className="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl py-1 px-2.5 flex items-center gap-2 text-xs text-slate-800 dark:text-slate-200"
   >
                   <img
-    src={p.avatar || "https://api.dicebear.com/7.x/adventurer/svg?seed=fallback"}
-    alt={p.name}
+                    src={p.avatar || getAnimalAvatar(p.name)}
+                    alt={p.name}
     className="h-5 w-5 rounded-full object-cover"
     referrerPolicy="no-referrer"
   />
@@ -749,7 +750,7 @@ export default function ChatWindow() {
     const hasEdited = !!editedContent;
     const senderInfo = activeConversation?.participants.find((p) => p.id === m.senderId);
     const senderName = senderInfo ? senderInfo.name : "Unknown";
-    const senderAvatar = senderInfo ? senderInfo.avatar : "https://api.dicebear.com/7.x/adventurer/svg?seed=fallback";
+    const senderAvatar = senderInfo?.avatar || getAnimalAvatar(senderName);
     const isRead = m.readBy && m.readBy.length > 1;
     const isOptimistic = m.id.startsWith("temp-");
     let replyToData = null;
