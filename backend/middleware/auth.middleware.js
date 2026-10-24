@@ -1,7 +1,8 @@
 import jwt from "jsonwebtoken";
 import { ApiError } from "../utils/errors.js";
 import { DbService } from "../services/db.service.js";
-const JWT_SECRET = process.env.JWT_SECRET || "super-secret-chat-key";
+import { JWT_CONFIG } from "../config/jwt.js";
+
 async function authMiddleware(req, res, next) {
   try {
     const authHeader = req.headers.authorization;
@@ -11,7 +12,7 @@ async function authMiddleware(req, res, next) {
     const token = authHeader.split(" ")[1];
     let decoded;
     try {
-      decoded = jwt.verify(token, JWT_SECRET);
+      decoded = jwt.verify(token, JWT_CONFIG.secret);
     } catch (err) {
       throw new ApiError(401, "Unauthorized. Token is invalid or expired.");
     }
@@ -25,6 +26,5 @@ async function authMiddleware(req, res, next) {
     next(err);
   }
 }
-export {
-  authMiddleware
-};
+
+export { authMiddleware };
