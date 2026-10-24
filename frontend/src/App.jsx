@@ -10,6 +10,7 @@ import LoginView from './components/LoginView.jsx';
 import NotificationToast from './components/NotificationToast.jsx';
 import CommandPalette from './components/CommandPalette.jsx';
 import CallOverlay from './components/CallOverlay.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { Loader2 } from 'lucide-react';
 
 export default function App() {
@@ -165,32 +166,38 @@ export default function App() {
 
   // Auth Guard
   if (!isAuthenticated) {
-    return <LoginView />;
+    return (
+      <ErrorBoundary>
+        <LoginView />
+      </ErrorBoundary>
+    );
   }
 
   return (
-    <div 
-      style={{ height: viewportHeight }}
-      className="w-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col overflow-hidden relative antialiased transition-colors duration-150"
-    >
-      {/* Main Multi-Pane Layout */}
-      <div className="flex-1 flex overflow-hidden min-h-0">
-        <div className={`h-full shrink-0 ${activeConversationId || isSettingsOpen ? 'hidden md:block' : 'block w-full md:w-auto'}`}>
-          <Sidebar />
+    <ErrorBoundary>
+      <div 
+        style={{ height: viewportHeight }}
+        className="w-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col overflow-hidden relative antialiased transition-colors duration-150"
+      >
+        {/* Main Multi-Pane Layout */}
+        <div className="flex-1 flex overflow-hidden min-h-0">
+          <div className={`h-full shrink-0 ${activeConversationId || isSettingsOpen ? 'hidden md:block' : 'block w-full md:w-auto'}`}>
+            <Sidebar />
+          </div>
+          <div className={`flex-1 min-w-0 h-full ${!activeConversationId && !isSettingsOpen ? 'hidden md:flex' : 'flex'}`}>
+            {isSettingsOpen ? <SettingsView /> : <ChatWindow />}
+          </div>
         </div>
-        <div className={`flex-1 min-w-0 h-full ${!activeConversationId && !isSettingsOpen ? 'hidden md:flex' : 'flex'}`}>
-          {isSettingsOpen ? <SettingsView /> : <ChatWindow />}
-        </div>
+
+        {/* Floating In-App Notifications toasts */}
+        <NotificationToast />
+
+        {/* Command Palette search overlay */}
+        <CommandPalette />
+
+        {/* Global Real-Time Call overlay */}
+        <CallOverlay />
       </div>
-
-      {/* Floating In-App Notifications toasts */}
-      <NotificationToast />
-
-      {/* Command Palette search overlay */}
-      <CommandPalette />
-
-      {/* Global Real-Time Call overlay */}
-      <CallOverlay />
-    </div>
+    </ErrorBoundary>
   );
 }
