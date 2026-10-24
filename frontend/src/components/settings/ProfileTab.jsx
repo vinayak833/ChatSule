@@ -50,17 +50,17 @@ export default function ProfileTab({
       </div>
 
       {/* Form 1: Identity */}
-      <form onSubmit={handleSaveProfile} className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800/40 shadow-sm space-y-5">
-        <div className="flex items-center gap-5 pb-4 border-b border-slate-100 dark:border-slate-800/40">
+      <form onSubmit={handleSaveProfile} className="glass-surface border border-white/40 dark:border-white/10 rounded-3xl p-6 shadow-xl backdrop-blur-xl space-y-5">
+        <div className="flex items-center gap-5 pb-4 border-b border-white/20 dark:border-white/10">
           <img
             src={avatar || getAnimalAvatar(name || "default")}
             alt="avatar"
-            className="h-16 w-16 rounded-full object-cover border border-slate-200 dark:border-slate-700 bg-slate-100 shrink-0"
+            className="h-16 w-16 rounded-full object-cover border border-white/40 dark:border-white/10 bg-slate-100 shrink-0 shadow-sm"
           />
           <div className="space-y-2 flex-1">
             <div className="text-xs font-bold text-slate-900 dark:text-slate-100">Profile Image</div>
             <div className="grid grid-cols-2 gap-3 max-w-sm w-full">
-              <label className="flex items-center justify-center gap-2 px-3.5 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-50 text-white text-xs font-bold rounded-xl cursor-pointer transition shadow-sm h-10 select-none border border-transparent">
+              <label className="flex items-center justify-center gap-2 px-3.5 py-2.5 btn-cobalt btn-spring disabled:opacity-50 text-white text-xs font-bold rounded-xl cursor-pointer transition shadow-md shadow-indigo-500/20 h-10 select-none">
                 {isUploadingAvatar ? (
                   <RefreshCw className="h-4 w-4 animate-spin" />
                 ) : (
@@ -79,13 +79,13 @@ export default function ProfileTab({
                 <button
                   type="button"
                   onClick={handleRemoveAvatar}
-                  className="flex items-center justify-center gap-2 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700/80 dark:text-rose-400 text-rose-600 text-xs font-bold rounded-xl transition border border-slate-200 dark:border-slate-700 h-10 select-none cursor-pointer"
+                  className="flex items-center justify-center gap-2 px-3.5 py-2.5 glass-surface hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-bold rounded-xl transition border border-rose-500/20 h-10 select-none cursor-pointer btn-spring"
                 >
                   <Trash2 className="h-4 w-4" />
                   <span className="truncate">Remove Photo</span>
                 </button>
               ) : (
-                <div className="flex items-center justify-center border border-dashed border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-600 text-[10px] font-semibold rounded-xl h-10 select-none bg-slate-50/50 dark:bg-slate-900/30">
+                <div className="flex items-center justify-center border border-dashed border-white/30 dark:border-white/10 text-slate-400 dark:text-slate-500 text-[10px] font-semibold rounded-xl h-10 select-none glass-surface">
                   No Custom Photo
                 </div>
               )}
@@ -100,7 +100,7 @@ export default function ProfileTab({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full text-sm px-3.5 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-slate-50 transition-all"
+              className="w-full text-sm px-3.5 py-2.5 rounded-xl glass-input outline-none text-slate-900 dark:text-white transition-all"
               placeholder="John Doe"
               required
             />
@@ -111,7 +111,7 @@ export default function ProfileTab({
             <textarea
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              className="w-full text-sm px-3.5 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-slate-50 transition-all h-20 resize-none"
+              className="w-full text-sm px-3.5 py-2.5 rounded-xl glass-input outline-none text-slate-900 dark:text-white transition-all h-20 resize-none"
               placeholder="Write a custom status bio..."
               maxLength={250}
             />
@@ -121,7 +121,7 @@ export default function ProfileTab({
         <button
           type="submit"
           disabled={isUpdatingProfile}
-          className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5 disabled:bg-indigo-400"
+          className="w-full py-2.5 btn-cobalt btn-spring text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 disabled:opacity-50 shadow-md shadow-indigo-500/20 cursor-pointer"
         >
           {isUpdatingProfile ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
           <span>Save Profile Changes</span>
@@ -129,7 +129,7 @@ export default function ProfileTab({
       </form>
 
       {/* Form 2: Email Change */}
-      <form onSubmit={handleRequestEmailChange} className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800/40 shadow-sm space-y-4">
+      <form onSubmit={handleRequestEmailChange} className="glass-surface border border-white/40 dark:border-white/10 rounded-3xl p-6 shadow-xl backdrop-blur-xl space-y-4">
         <div className="flex items-start gap-3">
           <Mail className="h-5 w-5 text-indigo-500 mt-0.5" />
           <div>
@@ -141,7 +141,7 @@ export default function ProfileTab({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Current Email</label>
-            <div className="text-sm px-3.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 border border-transparent select-all truncate">{user?.email}</div>
+            <div className="text-sm px-3.5 py-2.5 rounded-xl glass-surface border border-white/20 dark:border-white/10 text-slate-500 select-all truncate">{user?.email}</div>
           </div>
           <div>
             <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">New Email</label>
@@ -149,7 +149,7 @@ export default function ProfileTab({
               type="email"
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
-              className="w-full text-sm px-3.5 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-slate-50 transition-all"
+              className="w-full text-sm px-3.5 py-2.5 rounded-xl glass-input outline-none text-slate-900 dark:text-white transition-all"
               placeholder="new@email.com"
               required
             />
@@ -159,7 +159,7 @@ export default function ProfileTab({
         <button
           type="submit"
           disabled={isSendingEmailRequest}
-          className="w-full py-2 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 text-indigo-600 dark:text-indigo-400 font-semibold text-xs rounded-lg hover:bg-indigo-100 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
+          className="w-full py-2.5 glass-surface border border-white/30 dark:border-white/10 text-indigo-600 dark:text-indigo-400 font-bold text-xs rounded-xl hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex items-center justify-center gap-1.5 disabled:opacity-50 btn-spring shadow-xs"
         >
           {isSendingEmailRequest ? <RefreshCw className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
           <span>Request Verification Link</span>
@@ -167,18 +167,18 @@ export default function ProfileTab({
 
         {/* Dev confirmation helper */}
         {emailVerificationSentLink && (
-          <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-900/40 text-amber-800 dark:text-amber-400 space-y-1.5 text-xs">
+          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 space-y-1.5 text-xs backdrop-blur-md">
             <div className="font-bold flex items-center gap-1">
-              <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <AlertTriangle className="h-4 w-4 text-amber-500" />
               <span>Dev Mock Verification Link</span>
             </div>
-            <p className="leading-tight text-[11px] text-amber-600 dark:text-amber-500">Copy & open this link in your browser to verify instantly:</p>
+            <p className="leading-tight text-[11px] text-amber-600 dark:text-amber-400">Copy & open this link in your browser to verify instantly:</p>
             <div className="flex gap-2">
               <input
                 type="text"
                 readOnly
                 value={emailVerificationSentLink}
-                className="flex-1 text-[11px] font-mono px-2 py-1 rounded bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-900"
+                className="flex-1 text-[11px] font-mono px-2 py-1.5 rounded-xl glass-surface border border-white/20 text-amber-900 dark:text-amber-200"
                 onClick={(e) => e.target.select()}
               />
               <button
@@ -187,7 +187,7 @@ export default function ProfileTab({
                   navigator.clipboard.writeText(emailVerificationSentLink);
                   showToast("Copied verification link!");
                 }}
-                className="px-2 py-1 bg-amber-600 text-white rounded text-[10px] font-semibold hover:bg-amber-700 shrink-0"
+                className="px-3 py-1 bg-amber-600 text-white rounded-xl text-[10px] font-bold hover:bg-amber-700 shrink-0 btn-spring shadow-xs"
               >
                 Copy
               </button>
@@ -197,7 +197,7 @@ export default function ProfileTab({
       </form>
 
       {/* Form 3: Password Changes */}
-      <form onSubmit={handleChangePassword} className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800/40 shadow-sm space-y-4">
+      <form onSubmit={handleChangePassword} className="glass-surface border border-white/40 dark:border-white/10 rounded-3xl p-6 shadow-xl backdrop-blur-xl space-y-4">
         <div className="flex items-start gap-3">
           <Lock className="h-5 w-5 text-indigo-500 mt-0.5" />
           <div>
@@ -207,7 +207,7 @@ export default function ProfileTab({
         </div>
 
         {passError && (
-          <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900 text-rose-600 dark:text-rose-400 text-xs font-medium">
+          <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-medium">
             {passError}
           </div>
         )}
@@ -219,7 +219,7 @@ export default function ProfileTab({
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full text-sm px-3.5 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-slate-50 transition-all"
+              className="w-full text-sm px-3.5 py-2.5 rounded-xl glass-input outline-none text-slate-900 dark:text-white transition-all"
               placeholder="••••••••"
               required
             />
@@ -232,7 +232,7 @@ export default function ProfileTab({
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full text-sm px-3.5 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-slate-50 transition-all"
+                className="w-full text-sm px-3.5 py-2.5 rounded-xl glass-input outline-none text-slate-900 dark:text-white transition-all"
                 placeholder="Min 8 chars, 1 number, 1 symbol"
                 required
               />
@@ -243,7 +243,7 @@ export default function ProfileTab({
                 type="password"
                 value={confirmNewPassword}
                 onChange={(e) => setConfirmNewPassword(e.target.value)}
-                className="w-full text-sm px-3.5 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-slate-50 transition-all"
+                className="w-full text-sm px-3.5 py-2.5 rounded-xl glass-input outline-none text-slate-900 dark:text-white transition-all"
                 placeholder="••••••••"
                 required
               />
@@ -254,7 +254,7 @@ export default function ProfileTab({
         <button
           type="submit"
           disabled={isChangingPassword}
-          className="w-full py-2 bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
+          className="w-full py-2.5 btn-cobalt btn-spring text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 disabled:opacity-50 shadow-md shadow-indigo-500/20 cursor-pointer"
         >
           {isChangingPassword ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
           <span>Confirm Password Change</span>
@@ -262,7 +262,7 @@ export default function ProfileTab({
       </form>
 
       {/* Form 4: Deactivation */}
-      <div className="bg-rose-50/50 dark:bg-rose-950/10 rounded-2xl p-6 border border-rose-100 dark:border-rose-950/40 space-y-4">
+      <div className="glass-surface border border-rose-500/20 rounded-3xl p-6 shadow-xl backdrop-blur-xl space-y-4">
         <div className="flex items-start gap-3">
           <ShieldAlert className="h-5 w-5 text-rose-500 mt-0.5" />
           <div>
@@ -271,18 +271,18 @@ export default function ProfileTab({
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="flex flex-col sm:flex-row gap-2.5">
           <button
             type="button"
             onClick={handleDeactivate}
-            className="flex-1 py-2 bg-rose-50 dark:bg-rose-950/20 border border-rose-200/50 dark:border-rose-900/40 hover:bg-rose-100 text-rose-700 dark:text-rose-400 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+            className="flex-1 py-2.5 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 text-xs font-bold rounded-xl transition cursor-pointer btn-spring"
           >
             Deactivate Account (Recoverable)
           </button>
           <button
             type="button"
             onClick={handleDeleteAccount}
-            className="flex-1 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-colors shadow cursor-pointer"
+            className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition shadow-md shadow-rose-600/20 cursor-pointer btn-spring"
           >
             Permanently Delete Account
           </button>

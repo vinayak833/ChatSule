@@ -77,27 +77,27 @@ export default function CallOverlay() {
   if (callState === "idle") return null;
 
   return (
-    <div className="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex flex-col items-center justify-between p-6 text-slate-100 font-sans select-none animate-fade-in">
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-2xl z-50 flex flex-col items-center justify-between p-6 text-slate-100 font-sans select-none animate-in fade-in duration-200">
       
       {/* Top Bar: Connection details / Encryption badge */}
-      <div className="w-full max-w-4xl flex items-center justify-between bg-slate-900/60 border border-slate-800/80 rounded-2xl px-5 py-3.5 backdrop-blur-sm shadow-xl">
-        <div className="flex items-center gap-2 text-indigo-400 text-xs font-semibold tracking-wide uppercase">
+      <div className="w-full max-w-4xl flex items-center justify-between glass-surface border border-white/20 dark:border-white/10 rounded-2xl px-5 py-3.5 backdrop-blur-xl shadow-xl">
+        <div className="flex items-center gap-2 text-indigo-400 text-xs font-bold tracking-wide uppercase">
           <Sparkles className="h-4 w-4 animate-pulse" />
           <span>{callType === "video" ? "HD Video Link" : "Secure Voice Link"}</span>
         </div>
 
         <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
-          <Lock className="h-3.5 w-3.5 text-emerald-500" />
-          <span className="text-[10px] text-emerald-500 font-bold uppercase tracking-widest">End-to-End Encrypted</span>
+          <Lock className="h-3.5 w-3.5 text-emerald-400" />
+          <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">End-to-End Encrypted</span>
         </div>
 
-        <div className="text-xs font-mono text-slate-300 bg-slate-950/50 px-3 py-1 rounded-full border border-slate-800">
+        <div className="text-xs font-mono text-slate-200 glass-surface px-3 py-1 rounded-full border border-white/20">
           {callState === "connected" ? formatDuration(callDuration) : connectionStatus}
         </div>
       </div>
 
       {/* Main content viewport */}
-      <div className="flex-1 w-full max-w-4xl flex items-center justify-center my-6 relative overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/40 shadow-2xl">
+      <div className="flex-1 w-full max-w-4xl flex items-center justify-center my-6 relative overflow-hidden rounded-3xl border border-white/20 dark:border-white/10 glass-surface shadow-2xl backdrop-blur-xl">
         
         {/* Error Notification Alert */}
         {errorMessage && (
@@ -274,14 +274,14 @@ export default function CallOverlay() {
       </div>
 
       {/* Bottom Bar: Action buttons and controllers */}
-      <div className="w-full max-w-md bg-slate-900/80 border border-slate-800/80 rounded-3xl p-5 backdrop-blur-md shadow-2xl flex items-center justify-center gap-6">
+      <div className="w-full max-w-md glass-dock border border-white/20 dark:border-white/10 rounded-full px-6 py-4 backdrop-blur-2xl shadow-2xl flex items-center justify-center gap-6">
         
         {/* INCOMING ACTION CALLPAD */}
         {callState === "ringing_incoming" ? (
           <>
             <button
               onClick={rejectCall}
-              className="flex-1 flex flex-col items-center justify-center gap-2 p-3 rounded-2xl bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/20 transition-all duration-200 cursor-pointer"
+              className="flex-1 flex flex-col items-center justify-center gap-2 p-3 rounded-2xl bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/20 transition cursor-pointer btn-spring"
             >
               <div className="h-11 w-11 rounded-full bg-rose-600 flex items-center justify-center shadow-lg">
                 <PhoneOff className="h-5 w-5 text-white" />
@@ -291,7 +291,7 @@ export default function CallOverlay() {
 
             <button
               onClick={acceptCall}
-              className="flex-1 flex flex-col items-center justify-center gap-2 p-3 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500 text-emerald-400 hover:text-white border border-emerald-500/20 transition-all duration-200 cursor-pointer"
+              className="flex-1 flex flex-col items-center justify-center gap-2 p-3 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500 text-emerald-400 hover:text-white border border-emerald-500/20 transition cursor-pointer btn-spring"
             >
               <div className="h-11 w-11 rounded-full bg-emerald-600 flex items-center justify-center shadow-lg animate-bounce">
                 <Phone className="h-5 w-5 text-white" />
@@ -306,10 +306,10 @@ export default function CallOverlay() {
             <button
               onClick={toggleMute}
               disabled={callState !== "connected"}
-              className={`h-12 w-12 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer disabled:opacity-30 ${
+              className={`h-12 w-12 rounded-full flex items-center justify-center border transition cursor-pointer disabled:opacity-30 btn-spring ${
                 isMuted
                   ? "bg-rose-500/25 border-rose-500 text-rose-400 hover:bg-rose-500/40"
-                  : "bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700"
+                  : "glass-surface border-white/20 text-slate-200 hover:bg-white/20"
               }`}
               title={isMuted ? "Unmute Mic" : "Mute Mic"}
             >
@@ -321,10 +321,10 @@ export default function CallOverlay() {
               <button
                 onClick={toggleCamera}
                 disabled={callState !== "connected"}
-                className={`h-12 w-12 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer disabled:opacity-30 ${
+                className={`h-12 w-12 rounded-full flex items-center justify-center border transition cursor-pointer disabled:opacity-30 btn-spring ${
                   isCameraOff
                     ? "bg-rose-500/25 border-rose-500 text-rose-400 hover:bg-rose-500/40"
-                    : "bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700"
+                    : "glass-surface border-white/20 text-slate-200 hover:bg-white/20"
                 }`}
                 title={isCameraOff ? "Turn Video On" : "Turn Video Off"}
               >
@@ -335,7 +335,7 @@ export default function CallOverlay() {
             {/* End Call Button */}
             <button
               onClick={() => endCall(true)}
-              className="h-12 px-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center gap-2 border border-rose-700 shadow-lg shadow-rose-950/50 hover:shadow-rose-900/50 transition-all duration-200 cursor-pointer"
+              className="h-12 px-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center gap-2 border border-rose-500 shadow-lg shadow-rose-950/50 hover:shadow-rose-900/50 transition cursor-pointer btn-spring"
               title="End Call"
             >
               <PhoneOff className="h-4 w-4" />

@@ -556,7 +556,7 @@ export default function SettingsView() {
   };
 
   return (
-    <div className="h-full w-full bg-slate-50 dark:bg-slate-950 flex flex-col min-h-0 text-slate-800 dark:text-slate-200 antialiased font-sans">
+    <div className="h-full w-full bg-transparent flex flex-col min-h-0 text-slate-800 dark:text-slate-200 antialiased font-sans">
       {/* Toast Notification */}
       <AnimatePresence>
         {toast && (
@@ -564,8 +564,8 @@ export default function SettingsView() {
             initial={{ opacity: 0, y: -20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className={`fixed top-12 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-xl flex items-center gap-2 border font-medium text-sm text-white ${
-              toast.type === "success" ? "bg-emerald-600 border-emerald-500" : "bg-rose-600 border-rose-500"
+            className={`fixed top-12 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2 border font-medium text-sm text-white backdrop-blur-xl ${
+              toast.type === "success" ? "bg-emerald-600/90 border-emerald-400/40" : "bg-rose-600/90 border-rose-400/40"
             }`}
           >
             <Check className="h-4 w-4 shrink-0" />
@@ -575,23 +575,23 @@ export default function SettingsView() {
       </AnimatePresence>
 
       {/* Header Panel */}
-      <div className="h-16 border-b border-slate-200 dark:border-slate-800/60 bg-white dark:bg-slate-900 shrink-0 px-6 flex items-center justify-between shadow-sm select-none">
+      <div className="h-16 border-b border-white/30 dark:border-white/10 glass-surface shrink-0 px-6 flex items-center justify-between shadow-sm select-none backdrop-blur-xl">
         <div className="flex items-center gap-3">
           <button
             onClick={() => setSettingsOpen(false)}
-            className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-500 dark:text-slate-400 transition-colors cursor-pointer"
+            className="p-2 hover:bg-white/40 dark:hover:bg-slate-800/50 rounded-xl text-slate-500 dark:text-slate-400 transition cursor-pointer btn-spring"
             title="Go Back to Chat"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
           <div>
-            <h1 className="text-lg font-bold text-slate-900 dark:text-slate-50 tracking-tight">System Settings</h1>
+            <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">System Settings</h1>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-none">Configure profile preferences, security parameters & themes</p>
           </div>
         </div>
         <button
           onClick={() => setSettingsOpen(false)}
-          className="text-xs font-semibold px-4 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 transition-colors cursor-pointer"
+          className="text-xs font-semibold px-4 py-2 rounded-xl glass-surface border border-white/30 dark:border-white/10 text-indigo-600 dark:text-indigo-400 hover:bg-white/60 dark:hover:bg-slate-800/60 transition cursor-pointer btn-spring shadow-xs"
         >
           Close Settings
         </button>
@@ -600,7 +600,7 @@ export default function SettingsView() {
       {/* Main Body Grid */}
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
         {/* Sidebar Controls */}
-        <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800/50 bg-white dark:bg-slate-900 shrink-0 p-3 md:p-4 flex flex-row md:flex-col justify-between overflow-x-auto md:overflow-y-auto gap-3">
+        <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-white/20 dark:border-white/10 glass-sidebar shrink-0 p-3 md:p-4 flex flex-row md:flex-col justify-between overflow-x-auto md:overflow-y-auto gap-3 backdrop-blur-xl">
           <nav className="flex flex-row md:flex-col gap-2 md:gap-1.5 md:space-y-1.5 overflow-x-auto md:overflow-x-visible pb-1.5 md:pb-0 scrollbar-none w-full md:w-auto">
             {[
               { id: "profile", label: "User Profile", icon: UserIcon, desc: "Avatars, emails & passwords" },
@@ -615,24 +615,24 @@ export default function SettingsView() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`w-auto md:w-full text-left p-2.5 md:p-3 rounded-xl flex items-center md:items-start gap-2 md:gap-3 transition-all duration-150 border group shrink-0 cursor-pointer ${
+                  className={`w-auto md:w-full text-left p-2.5 md:p-3 rounded-2xl flex items-center md:items-start gap-2 md:gap-3 transition-all duration-200 border group shrink-0 cursor-pointer btn-spring ${
                     isActive
-                      ? "bg-indigo-600 border-indigo-500 text-white shadow-md"
-                      : "hover:bg-slate-50 dark:hover:bg-slate-800/50 border-transparent text-slate-600 dark:text-slate-300"
+                      ? "btn-cobalt text-white shadow-md shadow-indigo-500/25 border-indigo-400/40"
+                      : "hover:bg-white/50 dark:hover:bg-slate-800/40 border-transparent text-slate-600 dark:text-slate-300"
                   }`}
                 >
                   <Icon
                     className={`h-4.5 w-4.5 md:h-5 md:w-5 shrink-0 ${
-                      isActive ? "text-white" : "text-slate-400 group-hover:text-slate-500 dark:group-hover:text-slate-200"
+                      isActive ? "text-white" : "text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400"
                     }`}
                   />
                   <div>
-                    <div className="text-xs md:text-[13px] font-semibold tracking-tight leading-none md:leading-normal">
+                    <div className="text-xs md:text-[13px] font-bold tracking-tight leading-none md:leading-normal">
                       {tab.label}
                     </div>
                     <div
                       className={`hidden md:block text-[10px] leading-tight ${
-                        isActive ? "text-indigo-100" : "text-slate-400 dark:text-slate-500"
+                        isActive ? "text-white/80" : "text-slate-400 dark:text-slate-500"
                       }`}
                     >
                       {tab.desc}
@@ -643,18 +643,18 @@ export default function SettingsView() {
             })}
           </nav>
 
-          <div className="hidden md:block pt-4 border-t border-slate-100 dark:border-slate-800/50">
+          <div className="hidden md:block pt-4 border-t border-white/20 dark:border-white/10">
             <div className="flex items-center gap-2 px-2.5 py-2">
               <div className="relative">
                 <img
                   src={user?.avatar || getAnimalAvatar(user?.name)}
                   alt="avatar"
-                  className="h-9 w-9 rounded-full object-cover border border-slate-200 dark:border-slate-700 bg-slate-100"
+                  className="h-9 w-9 rounded-full object-cover border border-white/40 dark:border-white/10 bg-slate-100 shadow-sm"
                 />
                 <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900" />
               </div>
               <div className="overflow-hidden">
-                <div className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{user?.name}</div>
+                <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{user?.name}</div>
                 <div className="text-[10px] text-slate-400 dark:text-slate-500 truncate leading-none">{user?.email}</div>
               </div>
             </div>
@@ -662,7 +662,7 @@ export default function SettingsView() {
               onClick={() => {
                 if (confirm("Are you sure you want to log out?")) logout();
               }}
-              className="w-full mt-2 py-2 px-3 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/20 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-2 transition-colors border border-transparent hover:border-rose-100 dark:hover:border-rose-950/40 cursor-pointer"
+              className="w-full mt-2 py-2 px-3 rounded-xl hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center justify-center gap-2 transition border border-transparent hover:border-rose-500/20 cursor-pointer btn-spring"
             >
               <LogOut className="h-4 w-4" />
               <span>Sign Out Account</span>
@@ -671,7 +671,7 @@ export default function SettingsView() {
         </div>
 
         {/* Workspace Panes */}
-        <div className="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-950 p-4 md:p-8">
+        <div className="flex-1 overflow-y-auto bg-transparent p-4 md:p-8 custom-scrollbar">
           <div className="max-w-2xl mx-auto space-y-8">
             {activeTab === "profile" && (
               <ProfileTab

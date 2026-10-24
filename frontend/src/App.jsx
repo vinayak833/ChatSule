@@ -177,10 +177,17 @@ export default function App() {
     <ErrorBoundary>
       <div 
         style={{ height: viewportHeight }}
-        className="w-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col overflow-hidden relative antialiased transition-colors duration-150"
+        className="w-screen bg-slate-100/80 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col overflow-hidden relative antialiased transition-colors duration-150 select-none"
       >
-        {/* Main Multi-Pane Layout */}
-        <div className="flex-1 flex overflow-hidden min-h-0">
+        {/* Ambient macOS / Telegram Glowing Orbs Background Layer */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+          <div className="absolute -top-24 -left-24 w-[28rem] h-[28rem] rounded-full bg-gradient-to-br from-blue-500/20 via-indigo-600/15 to-transparent blur-3xl ambient-orb-1" />
+          <div className="absolute top-1/3 -right-20 w-[24rem] h-[24rem] rounded-full bg-gradient-to-bl from-cyan-400/20 via-blue-600/15 to-transparent blur-3xl ambient-orb-2" />
+          <div className="absolute -bottom-24 left-1/4 w-[30rem] h-[30rem] rounded-full bg-gradient-to-tr from-indigo-600/20 via-purple-600/10 to-transparent blur-3xl ambient-orb-1" />
+        </div>
+
+        {/* Main Multi-Pane Layout with Frosted Glass Layering */}
+        <div className="flex-1 flex overflow-hidden min-h-0 z-10 relative">
           <div className={`h-full shrink-0 ${activeConversationId || isSettingsOpen ? 'hidden md:block' : 'block w-full md:w-auto'}`}>
             <Sidebar />
           </div>

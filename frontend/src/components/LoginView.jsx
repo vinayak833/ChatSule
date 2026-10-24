@@ -99,28 +99,28 @@ export default function LoginView() {
   };
 
   return (
-    <div className="min-h-full w-full overflow-y-auto bg-slate-50 flex items-center justify-center p-3 sm:p-6 lg:p-8 selection:bg-indigo-500/20 selection:text-indigo-800 relative py-8">
+    <div className="min-h-full w-full overflow-y-auto flex items-center justify-center p-3 sm:p-6 lg:p-8 selection:bg-indigo-500/20 selection:text-indigo-800 relative py-8">
       {/* Background ambient decorative glows */}
-      <div className="fixed top-1/4 left-1/4 w-96 h-96 bg-indigo-500/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="fixed bottom-1/4 right-1/4 w-96 h-96 bg-indigo-500/5 rounded-full blur-[120px] pointer-events-none" />
+      <div className="fixed top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="fixed bottom-1/4 right-1/4 w-96 h-96 bg-indigo-500/15 rounded-full blur-[120px] pointer-events-none" />
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full max-w-2xl bg-white border border-slate-200/90 rounded-3xl shadow-xl shadow-slate-200/50 relative overflow-hidden"
+        className="w-full max-w-2xl glass-surface border border-white/40 dark:border-white/10 rounded-3xl shadow-2xl backdrop-blur-2xl relative overflow-hidden"
       >
         <div className="p-6 sm:p-8">
           {/* Header */}
-          <div className="flex items-center gap-3 mb-6">
-            <div className="h-11 w-11 bg-indigo-600 rounded-2xl flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0">
-              <Sparkles className="h-5 w-5 text-white" />
+          <div className="flex items-center gap-3.5 mb-6">
+            <div className="h-12 w-12 bg-gradient-to-tr from-blue-600 via-indigo-600 to-indigo-700 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/30 text-white shrink-0">
+              <Sparkles className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 font-sans">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white font-sans">
                 {isRegister ? "Create Your Account" : "Pulse Chat"}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500">
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                 {isRegister
                   ? "Join the real-time chat workspace"
                   : "Real-time messaging, presence & WebRTC calling"}
@@ -129,17 +129,17 @@ export default function LoginView() {
           </div>
 
           {/* Mode Switcher Tabs */}
-          <div className="flex p-1 bg-slate-100 rounded-xl mb-6">
+          <div className="flex p-1.5 glass-surface border border-white/30 dark:border-white/10 rounded-2xl mb-6 backdrop-blur-md">
             <button
               type="button"
               onClick={() => {
                 setIsRegister(false);
                 setErrorLocal(null);
               }}
-              className={`flex-1 py-2 text-xs sm:text-sm font-semibold rounded-lg transition ${
+              className={`flex-1 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all duration-200 btn-spring ${
                 !isRegister
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-500 hover:text-slate-800"
+                  ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-md border border-white/50 dark:border-white/10"
+                  : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
               }`}
             >
               Sign In
@@ -150,10 +150,10 @@ export default function LoginView() {
                 setIsRegister(true);
                 setErrorLocal(null);
               }}
-              className={`flex-1 py-2 text-xs sm:text-sm font-semibold rounded-lg transition ${
+              className={`flex-1 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all duration-200 btn-spring ${
                 isRegister
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-500 hover:text-slate-800"
+                  ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-md border border-white/50 dark:border-white/10"
+                  : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
               }`}
             >
               Create Account
@@ -161,7 +161,7 @@ export default function LoginView() {
           </div>
 
           {(errorLocal || error) && (
-            <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm p-3.5 rounded-xl mb-5 font-medium flex items-center justify-between">
+            <div className="bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-300 text-xs sm:text-sm p-3.5 rounded-2xl mb-5 font-medium flex items-center justify-between backdrop-blur-md">
               <span>{errorLocal || error}</span>
             </div>
           )}
@@ -190,13 +190,13 @@ export default function LoginView() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Ada Lovelace"
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-slate-800 placeholder-slate-400 outline-none transition"
+                        className="w-full glass-input rounded-xl py-2.5 pl-10 pr-4 text-sm text-slate-800 dark:text-white placeholder-slate-400 outline-none transition"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 tracking-wider uppercase mb-2">
+                    <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider uppercase mb-2">
                       Choose Avatar
                     </label>
                     <div className="grid grid-cols-6 gap-2">
@@ -205,10 +205,10 @@ export default function LoginView() {
                           key={idx}
                           type="button"
                           onClick={() => setSelectedAvatar(url)}
-                          className={`relative aspect-square rounded-full overflow-hidden border-2 transition hover:scale-105 active:scale-95 ${
+                          className={`relative aspect-square rounded-full overflow-hidden border-2 transition btn-spring ${
                             selectedAvatar === url
-                              ? "border-indigo-600 scale-105 ring-2 ring-indigo-500/20"
-                              : "border-slate-200"
+                              ? "border-indigo-600 scale-105 ring-2 ring-indigo-500/30 shadow-md shadow-indigo-500/20"
+                              : "border-white/40 dark:border-white/10 hover:border-indigo-400"
                           }`}
                         >
                           <img
@@ -227,7 +227,7 @@ export default function LoginView() {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-bold text-slate-500 tracking-wider uppercase">
+                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider uppercase">
                   Email Address
                 </label>
               </div>
@@ -239,19 +239,19 @@ export default function LoginView() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-slate-800 placeholder-slate-400 outline-none transition"
+                  className="w-full glass-input rounded-xl py-2.5 pl-10 pr-4 text-sm text-slate-800 dark:text-white placeholder-slate-400 outline-none transition"
                 />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-bold text-slate-500 tracking-wider uppercase">
+                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider uppercase">
                   Password
                 </label>
                 {!isRegister && (
                   <span className="text-[11px] text-slate-400">
-                    Demo password: <code className="text-indigo-600 font-semibold">password123</code>
+                    Demo password: <code className="text-indigo-600 dark:text-indigo-400 font-semibold">password123</code>
                   </span>
                 )}
               </div>
@@ -263,12 +263,12 @@ export default function LoginView() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 rounded-xl py-2.5 pl-10 pr-10 text-sm text-slate-800 placeholder-slate-400 outline-none transition"
+                  className="w-full glass-input rounded-xl py-2.5 pl-10 pr-10 text-sm text-slate-800 dark:text-white placeholder-slate-400 outline-none transition"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 btn-spring"
                   title={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -280,7 +280,7 @@ export default function LoginView() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm rounded-xl py-3 flex items-center justify-center gap-2 shadow-md shadow-indigo-600/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition duration-150 mt-6"
+              className="w-full btn-cobalt btn-spring text-white font-bold text-sm rounded-xl py-3.5 flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition duration-150 mt-6"
             >
               {isLoading && !loggingInAccount ? (
                 <div className="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -293,20 +293,20 @@ export default function LoginView() {
             </button>
 
             {/* DEMO ACCOUNTS DIRECTLY BELOW SIGN IN BUTTON */}
-            <div className="mt-6 pt-5 border-t border-slate-100">
+            <div className="mt-6 pt-5 border-t border-white/20 dark:border-white/10">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-1.5">
                   <Zap className="h-4 w-4 text-amber-500 fill-amber-400" />
-                  <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                     Demo Accounts (3)
                   </span>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 glass-surface border border-indigo-500/20 px-2 py-0.5 rounded-full shadow-xs">
                   1-Click Sign In
                 </span>
               </div>
 
-              <p className="text-xs text-slate-500 mb-3">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
                 Select an account below to sign in instantly or autofill credentials:
               </p>
 
@@ -319,10 +319,10 @@ export default function LoginView() {
                   return (
                     <div
                       key={account.id}
-                      className={`group relative bg-slate-50/70 hover:bg-slate-50 border rounded-2xl p-3 transition-all duration-150 flex flex-col items-center text-center justify-between gap-2.5 shadow-2xs hover:shadow-xs ${
+                      className={`group relative glass-surface border rounded-2xl p-3.5 transition-all duration-200 spring-tactile flex flex-col items-center text-center justify-between gap-2.5 backdrop-blur-md ${
                         isSelected
-                          ? "border-indigo-500 ring-2 ring-indigo-500/15 bg-indigo-50/30"
-                          : "border-slate-200/90 hover:border-slate-300"
+                          ? "border-indigo-500 ring-2 ring-indigo-500/20 bg-gradient-to-br from-blue-600/10 via-indigo-600/15 to-indigo-600/10 shadow-md"
+                          : "border-white/30 dark:border-white/10 hover:border-indigo-400/50 hover:bg-white/60 dark:hover:bg-slate-800/60"
                       }`}
                     >
                       {/* Top right quick autofill button */}
@@ -333,7 +333,7 @@ export default function LoginView() {
                           handleAutofill(account);
                         }}
                         title="Autofill in form"
-                        className="absolute top-2 right-2 p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-md transition cursor-pointer"
+                        className="absolute top-2 right-2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-slate-700/60 rounded-lg transition cursor-pointer btn-spring"
                       >
                         <ArrowRight className="h-3 w-3" />
                       </button>
@@ -350,17 +350,17 @@ export default function LoginView() {
                           <img
                             src={account.avatar}
                             alt={account.name}
-                            className="h-11 w-11 rounded-full object-cover border border-slate-200 shadow-xs"
+                            className="h-11 w-11 rounded-full object-cover border border-white/40 dark:border-white/10 shadow-sm"
                             referrerPolicy="no-referrer"
                           />
-                          <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+                          <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
                         </div>
 
                         <div className="w-full px-1">
-                          <div className="text-xs sm:text-sm font-bold text-slate-800 truncate group-hover:text-indigo-600 transition">
+                          <div className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
                             {account.name}
                           </div>
-                          <div className="text-[11px] text-slate-500 font-mono truncate mt-0.5">
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate mt-0.5">
                             {account.email}
                           </div>
                         </div>
@@ -371,10 +371,10 @@ export default function LoginView() {
                         type="button"
                         onClick={() => handleQuickLogin(account)}
                         disabled={isLoading}
-                        className={`w-full py-1.5 px-2 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                        className={`w-full py-1.5 px-2 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer btn-spring ${
                           isSelected
-                            ? "bg-indigo-600 text-white shadow-xs shadow-indigo-600/30"
-                            : "bg-white hover:bg-indigo-600 hover:text-white text-slate-700 border border-slate-200 shadow-xs"
+                            ? "btn-cobalt text-white shadow-sm shadow-indigo-600/30"
+                            : "glass-surface hover:bg-gradient-to-r hover:from-blue-600 hover:to-indigo-600 hover:text-white text-slate-700 dark:text-slate-300 border border-white/30 dark:border-white/10 shadow-xs"
                         } disabled:opacity-50`}
                       >
                         {isCurrentLoggingIn ? (
@@ -394,7 +394,7 @@ export default function LoginView() {
           </form>
 
           {/* Footer toggle */}
-          <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center text-xs text-slate-500 gap-1.5">
+          <div className="mt-6 pt-4 border-t border-white/20 dark:border-white/10 flex items-center justify-center text-xs text-slate-500 dark:text-slate-400 gap-1.5">
             <span>{isRegister ? "Already have an account?" : "Need an account?"}</span>
             <button
               type="button"
@@ -402,7 +402,7 @@ export default function LoginView() {
                 setIsRegister(!isRegister);
                 setErrorLocal(null);
               }}
-              className="text-indigo-600 font-semibold hover:underline outline-none cursor-pointer"
+              className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline outline-none cursor-pointer btn-spring"
             >
               {isRegister ? "Sign In" : "Register here"}
             </button>

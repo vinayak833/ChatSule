@@ -16,11 +16,11 @@ export default function AppearanceTab({
         <p className="text-xs text-slate-500 dark:text-slate-400">Personalize visual palettes, spacing and layout font sizing</p>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800/40 shadow-sm space-y-6">
+      <div className="glass-surface border border-white/40 dark:border-white/10 rounded-3xl p-6 shadow-xl backdrop-blur-xl space-y-6">
         {/* Theme Mode Selector */}
         <div className="space-y-2">
           <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Application UI Theme</label>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2.5">
             {[
               { id: "light", label: "Light Theme" },
               { id: "dark", label: "Dark Theme" },
@@ -30,10 +30,10 @@ export default function AppearanceTab({
                 key={theme.id}
                 type="button"
                 onClick={() => handleToggleTheme(theme.id)}
-                className={`py-2 px-3 text-xs font-bold border rounded-lg transition-colors cursor-pointer ${
+                className={`py-2.5 px-3 text-xs font-bold border rounded-xl transition cursor-pointer btn-spring ${
                   themePref === theme.id
-                    ? "bg-indigo-600 border-indigo-500 text-white"
-                    : "bg-slate-50 dark:bg-slate-850 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                    ? "btn-cobalt text-white shadow-md shadow-indigo-500/20 border-indigo-400/40"
+                    : "glass-surface hover:bg-white/50 dark:hover:bg-slate-800/50 border-white/30 dark:border-white/10 text-slate-700 dark:text-slate-300"
                 }`}
               >
                 {theme.label}
@@ -57,8 +57,8 @@ export default function AppearanceTab({
                 key={color.id}
                 type="button"
                 onClick={() => handleSelectAccent(color.id)}
-                className={`h-7 w-7 rounded-full flex items-center justify-center transition-transform cursor-pointer ${color.bg} ${
-                  accentColor === color.id ? "scale-110 ring-4 ring-indigo-500/30" : "hover:scale-105"
+                className={`h-8 w-8 rounded-full flex items-center justify-center transition cursor-pointer btn-spring ${color.bg} ${
+                  accentColor === color.id ? "scale-110 ring-4 ring-indigo-500/30 shadow-md" : "hover:scale-105"
                 }`}
               >
                 {accentColor === color.id && <Check className="h-4 w-4 text-white" />}
@@ -70,7 +70,7 @@ export default function AppearanceTab({
         {/* Font Size Selectors */}
         <div className="space-y-2 pt-2">
           <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Text Display Font Size</label>
-          <div className="flex gap-2">
+          <div className="flex gap-2.5">
             {[
               { id: "small", label: "Small" },
               { id: "medium", label: "Medium" },
@@ -80,10 +80,10 @@ export default function AppearanceTab({
                 key={size.id}
                 type="button"
                 onClick={() => handleSelectFontSize(size.id)}
-                className={`px-4 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                className={`px-4 py-2 text-xs font-bold rounded-xl border transition cursor-pointer btn-spring ${
                   fontSize === size.id
-                    ? "bg-indigo-600 border-indigo-500 text-white"
-                    : "bg-slate-50 dark:bg-slate-850 hover:bg-slate-100 dark:hover:bg-slate-850 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                    ? "btn-cobalt text-white shadow-md shadow-indigo-500/20 border-indigo-400/40"
+                    : "glass-surface hover:bg-white/50 dark:hover:bg-slate-800/50 border-white/30 dark:border-white/10 text-slate-600 dark:text-slate-300"
                 }`}
               >
                 {size.label}

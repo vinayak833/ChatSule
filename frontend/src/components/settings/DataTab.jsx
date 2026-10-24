@@ -16,9 +16,9 @@ export default function DataTab({
         <p className="text-xs text-slate-500 dark:text-slate-400">Audit in-app caching controls, media downloads, and export options</p>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800/40 shadow-sm space-y-5">
+      <div className="glass-surface border border-white/40 dark:border-white/10 rounded-3xl p-6 shadow-xl backdrop-blur-xl space-y-5">
         {/* Media Auto Download */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800/40">
+        <div className="flex items-center justify-between pb-4 border-b border-white/20 dark:border-white/10">
           <div>
             <div className="text-xs font-bold text-slate-900 dark:text-slate-50">Auto-Download Media Attachments</div>
             <div className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">When disabled, click or tap incoming images/files to load them on demand</div>
@@ -35,11 +35,11 @@ export default function DataTab({
               });
               showToast(`Auto download ${next ? "enabled" : "disabled"}`);
             }}
-            className={`w-11 h-6 rounded-full transition-colors relative flex items-center cursor-pointer ${
-              autoDownload ? "bg-indigo-600" : "bg-slate-300 dark:bg-slate-700"
+            className={`w-12 h-6.5 rounded-full transition-all relative flex items-center cursor-pointer btn-spring shadow-inner ${
+              autoDownload ? "bg-gradient-to-r from-blue-600 to-indigo-600" : "bg-slate-300 dark:bg-slate-700"
             }`}
           >
-            <span className={`h-4.5 w-4.5 rounded-full bg-white absolute transition-all ${autoDownload ? "right-1" : "left-1"}`} />
+            <span className={`h-5 w-5 rounded-full bg-white shadow-md absolute transition-all duration-200 ${autoDownload ? "right-1" : "left-1"}`} />
           </button>
         </div>
 
@@ -52,7 +52,7 @@ export default function DataTab({
           <button
             type="button"
             onClick={handleClearCache}
-            className="text-xs font-bold px-4.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+            className="text-xs font-bold px-4.5 py-2 rounded-xl glass-surface border border-white/30 dark:border-white/10 hover:bg-white/60 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300 transition cursor-pointer btn-spring shadow-xs"
           >
             Empty Cache
           </button>
@@ -60,7 +60,7 @@ export default function DataTab({
       </div>
 
       {/* Export Data Panel */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800/40 shadow-sm space-y-4">
+      <div className="glass-surface border border-white/40 dark:border-white/10 rounded-3xl p-6 shadow-xl backdrop-blur-xl space-y-4">
         <div className="flex items-start gap-3">
           <Download className="h-5 w-5 text-indigo-500 mt-0.5" />
           <div>
@@ -74,7 +74,7 @@ export default function DataTab({
         <button
           type="button"
           onClick={handleExportHistory}
-          className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition-colors shadow flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full py-3 btn-cobalt btn-spring text-white text-xs font-bold rounded-xl transition shadow-md shadow-indigo-500/20 flex items-center justify-center gap-2 cursor-pointer"
         >
           <Download className="h-4 w-4" />
           <span>Download Chat History Package</span>

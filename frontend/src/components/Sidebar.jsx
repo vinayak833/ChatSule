@@ -252,23 +252,23 @@ export default function Sidebar() {
     const date = new Date(isoString);
     return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
-  return <div className="w-full md:w-80 h-full border-r border-slate-200 dark:border-slate-800/60 bg-white dark:bg-slate-900 flex flex-col shrink-0 select-none shadow-sm transition-colors duration-150">
+  return <div className="w-full md:w-80 h-full border-r border-slate-200/50 dark:border-white/10 glass-sidebar flex flex-col shrink-0 select-none shadow-sm transition-colors duration-150 relative z-20">
       {
     /* Current User Header */
   }
-      <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/40">
+      <div className="p-4 border-b border-slate-200/40 dark:border-white/10 flex items-center justify-between bg-white/40 dark:bg-slate-900/40 backdrop-blur-md">
         <div className="flex items-center gap-3 min-w-0">
           <div className="relative shrink-0">
             <img
               src={user?.avatar || getAnimalAvatar(user?.name)}
               alt={user?.name}
-    className="h-10 w-10 rounded-full object-cover border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
-    referrerPolicy="no-referrer"
-  />
-            <div className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900" />
+              className="h-10 w-10 rounded-full object-cover border border-white/60 dark:border-slate-700 ring-2 ring-indigo-500/20 dark:ring-white/10 shadow-sm bg-slate-100 dark:bg-slate-800"
+              referrerPolicy="no-referrer"
+            />
+            <div className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900 shadow-sm" />
           </div>
           <div className="min-w-0">
-            <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{user?.name}</h4>
+            <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate tracking-tight">{user?.name}</h4>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user?.email}</p>
           </div>
         </div>
@@ -277,10 +277,10 @@ export default function Sidebar() {
     /* Command Palette Button */
   }
           <button
-    onClick={() => setCommandPaletteOpen(true)}
-    className="text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-    title="Command Palette (Cmd+K)"
-  >
+            onClick={() => setCommandPaletteOpen(true)}
+            className="btn-spring text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 p-2 rounded-xl hover:bg-white/60 dark:hover:bg-slate-800/60 transition cursor-pointer"
+            title="Command Palette (Cmd+K)"
+          >
             <Keyboard className="h-4.5 w-4.5" />
           </button>
 
@@ -288,10 +288,10 @@ export default function Sidebar() {
     /* Theme Toggle Button */
   }
           <button
-    onClick={toggleDarkMode}
-    className="text-slate-400 dark:text-slate-500 hover:text-amber-500 dark:hover:text-amber-400 p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-    title={isDarkMode ? "Activate Light Mode" : "Activate Dark Mode"}
-  >
+            onClick={toggleDarkMode}
+            className="btn-spring text-slate-400 dark:text-slate-500 hover:text-amber-500 dark:hover:text-amber-400 p-2 rounded-xl hover:bg-white/60 dark:hover:bg-slate-800/60 transition cursor-pointer"
+            title={isDarkMode ? "Activate Light Mode" : "Activate Dark Mode"}
+          >
             {isDarkMode ? <Sun className="h-4.5 w-4.5 text-amber-400" /> : <Moon className="h-4.5 w-4.5" />}
           </button>
 
@@ -299,23 +299,23 @@ export default function Sidebar() {
     /* Settings Gear Button */
   }
           <button
-    onClick={() => setSettingsOpen(!isSettingsOpen)}
-    className={`p-2 rounded-full transition cursor-pointer ${isSettingsOpen ? "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40" : "text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800"}`}
-    title="System Settings"
-  >
+            onClick={() => setSettingsOpen(!isSettingsOpen)}
+            className={`btn-spring p-2 rounded-xl transition cursor-pointer ${isSettingsOpen ? "text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/60 shadow-sm" : "text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-white/60 dark:hover:bg-slate-800/60"}`}
+            title="System Settings"
+          >
             <Settings className="h-4.5 w-4.5" />
           </button>
 
           <button
-    onClick={() => {
-      if (activeConversationId) {
-        emitTypingStop(activeConversationId);
-      }
-      logout();
-    }}
-    className="text-slate-400 dark:text-slate-500 hover:text-rose-500 dark:hover:text-rose-400 p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-    title="Sign Out"
-  >
+            onClick={() => {
+              if (activeConversationId) {
+                emitTypingStop(activeConversationId);
+              }
+              logout();
+            }}
+            className="btn-spring text-slate-400 dark:text-slate-500 hover:text-rose-500 dark:hover:text-rose-400 p-2 rounded-xl hover:bg-rose-50/60 dark:hover:bg-rose-950/30 transition cursor-pointer"
+            title="Sign Out"
+          >
             <LogOut className="h-4.5 w-4.5" />
           </button>
         </div>
@@ -324,31 +324,31 @@ export default function Sidebar() {
       {
     /* Navigation Tools & Search */
   }
-      <div className="px-4 py-3 space-y-2 border-b border-slate-100 dark:border-slate-800">
+      <div className="px-4 py-3 space-y-2 border-b border-slate-200/40 dark:border-white/10 bg-white/20 dark:bg-slate-900/20 backdrop-blur-sm">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
           <input
-    type="text"
-    value={searchQuery}
-    onChange={(e) => setSearchQuery(e.target.value)}
-    placeholder="Search conversations..."
-    className="w-full bg-slate-100 dark:bg-slate-800/80 border-none rounded-lg py-2 pl-9 pr-8 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition"
-  />
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search conversations..."
+            className="glass-input w-full rounded-xl py-2 pl-9 pr-8 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none transition"
+          />
           {searchQuery && <button
-    onClick={() => {
-      setSearchQuery("");
-      setSearchResults([]);
-    }}
-    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 p-1"
-  >
-              <X className="h-3.5 w-3.5" />
-            </button>}
+            onClick={() => {
+              setSearchQuery("");
+              setSearchResults([]);
+            }}
+            className="btn-spring absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 p-1"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>}
         </div>
 
         <button
-    onClick={openGroupModal}
-    className="w-full py-2 px-3 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 border border-indigo-100/50 dark:border-indigo-900/30 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer"
-  >
+          onClick={openGroupModal}
+          className="btn-spring w-full py-2 px-3 bg-gradient-to-r from-blue-600/10 via-indigo-600/15 to-indigo-600/10 hover:from-blue-600/20 hover:to-indigo-600/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 dark:border-indigo-500/30 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
+        >
           <Plus className="h-4 w-4" />
           Create Group Chat
         </button>
@@ -357,21 +357,21 @@ export default function Sidebar() {
       {
     /* Tab Selector */
   }
-      <div className="flex border-b border-slate-100 dark:border-slate-800 p-1.5 gap-1.5 bg-slate-50/50 dark:bg-slate-900/20 shrink-0">
+      <div className="flex border-b border-slate-200/40 dark:border-white/10 p-1.5 gap-1.5 bg-slate-100/40 dark:bg-slate-900/30 shrink-0 backdrop-blur-sm">
         <button
-    onClick={() => setActiveTab("chats")}
-    className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${activeTab === "chats" ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/50 dark:border-slate-700/50" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/50 dark:hover:bg-slate-800/50"}`}
-  >
+          onClick={() => setActiveTab("chats")}
+          className={`btn-spring flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${activeTab === "chats" ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm border border-white/60 dark:border-slate-700/60" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-slate-800/40"}`}
+        >
           <MessageSquare className="h-3.5 w-3.5" />
           Chats
-          {conversations.filter(c => !(c.type === "direct" && c.status === "pending")).length > 0 && <span className="ml-1 px-1.5 py-0.5 text-[9px] bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 rounded-full font-semibold">
+          {conversations.filter(c => !(c.type === "direct" && c.status === "pending")).length > 0 && <span className="ml-1 px-1.5 py-0.5 text-[9px] bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-full font-bold shadow-xs">
               {conversations.filter(c => !(c.type === "direct" && c.status === "pending")).length}
             </span>}
         </button>
         <button
-    onClick={() => setActiveTab("contacts")}
-    className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${activeTab === "contacts" ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/50 dark:border-slate-700/50" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/50 dark:hover:bg-slate-800/50"}`}
-  >
+          onClick={() => setActiveTab("contacts")}
+          className={`btn-spring flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${activeTab === "contacts" ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm border border-white/60 dark:border-slate-700/60" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-slate-800/40"}`}
+        >
           <Users className="h-3.5 w-3.5" />
           Contacts
           {savedContactIds.length > 0 && <span className="ml-1 px-1.5 py-0.5 text-[9px] bg-indigo-600 text-white rounded-full font-semibold">
@@ -383,7 +383,7 @@ export default function Sidebar() {
       {
     /* Category Folders / Labels Row (Only visible for Chats tab) */
   }
-      {activeTab === "chats" && <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center gap-1 bg-slate-50/30 dark:bg-slate-900/10 overflow-x-auto scrollbar-none shrink-0">
+      {activeTab === "chats" && <div className="px-3 py-2 border-b border-slate-200/40 dark:border-white/10 flex items-center gap-1.5 bg-slate-50/30 dark:bg-slate-900/10 overflow-x-auto scrollbar-none shrink-0 backdrop-blur-sm">
           {["all", "direct", "group", "muted", "requests"].map((folder) => {
             const label = folder.charAt(0).toUpperCase() + folder.slice(1);
             const isFolderSelected = activeFolder === folder;
@@ -395,10 +395,10 @@ export default function Sidebar() {
               <button
                 key={folder}
                 onClick={() => setActiveFolder(folder)}
-                className={`py-1 px-2.5 rounded-full text-[10px] font-bold tracking-tight shrink-0 transition cursor-pointer flex items-center gap-1.5 ${
+                className={`btn-spring py-1 px-3 rounded-full text-[10px] font-bold tracking-tight shrink-0 transition cursor-pointer flex items-center gap-1.5 ${
                   isFolderSelected 
-                    ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm" 
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700/60"
+                    ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-indigo-500/25" 
+                    : "glass-surface text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800/80"
                 }`}
               >
                 <span>{label}</span>
@@ -407,7 +407,7 @@ export default function Sidebar() {
                     incomingReqCount > 0 
                       ? "bg-rose-500 text-white animate-pulse" 
                       : isFolderSelected 
-                        ? "bg-indigo-600 text-white" 
+                        ? "bg-white/20 text-white" 
                         : "bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400"
                   }`}>
                     {reqCount}
@@ -421,7 +421,7 @@ export default function Sidebar() {
       {
     /* Main Lists Space */
   }
-      <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 relative bg-white dark:bg-slate-900 transition-colors duration-150">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 relative bg-transparent transition-colors duration-150">
         {
     /* Search Results Dropdown-view */
   }
@@ -718,16 +718,20 @@ export default function Sidebar() {
             setSettingsOpen(false);
             selectConversation(c.id);
           }}
-          className={`w-full p-3 flex items-center gap-3 rounded-xl cursor-pointer transition relative ${isSelected ? "bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-100/50 dark:border-indigo-900/30" : "hover:bg-slate-50 dark:hover:bg-slate-800/40 border border-transparent"}`}
+          className={`w-full p-3 flex items-center gap-3 rounded-2xl cursor-pointer transition-all duration-200 relative spring-tactile ${
+            isSelected
+              ? "bg-gradient-to-r from-blue-600/15 via-indigo-600/20 to-indigo-600/10 dark:from-blue-600/25 dark:via-indigo-600/25 dark:to-indigo-600/15 border border-indigo-500/30 dark:border-indigo-400/30 shadow-sm"
+              : "hover:bg-white/50 dark:hover:bg-slate-800/40 border border-transparent hover:border-white/20 dark:hover:border-white/5"
+          }`}
         >
                         <div className="relative shrink-0 mt-0.5">
                           <img
           src={displayAvatar}
           alt={displayTitle}
-          className="h-10 w-10 rounded-full object-cover bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+          className="h-10 w-10 rounded-full object-cover bg-slate-100 dark:bg-slate-800 border border-white/40 dark:border-white/10 shadow-sm"
           referrerPolicy="no-referrer"
         />
-                          {c.type === "direct" && isOnline && <div className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900" />}
+                          {c.type === "direct" && isOnline && <div className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900 shadow-sm" />}
                         </div>
                         <div className="min-w-0 flex-1 pr-4">
                           <div className="flex items-center justify-between gap-1">
@@ -735,9 +739,9 @@ export default function Sidebar() {
                               <span className="truncate">{displayTitle}</span>
                               {isPinned && <Pin className="h-3 w-3 text-indigo-600 dark:text-indigo-400 rotate-45 shrink-0 fill-indigo-600" />}
                               {isMuted && <VolumeX className="h-3 w-3 text-slate-400 dark:text-slate-500 shrink-0" />}
-                              {c.type === "direct" && c.status === "pending" && (c.requestSenderId === user?.id ? <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold tracking-wide shrink-0">
+                              {c.type === "direct" && c.status === "pending" && (c.requestSenderId === user?.id ? <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold tracking-wide shrink-0 border border-slate-200/50 dark:border-slate-700/50">
                                     Sent
-                                  </span> : <span className="text-[9px] px-1.5 py-0.5 rounded bg-indigo-600 text-white font-bold tracking-wide shrink-0 animate-pulse">
+                                  </span> : <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold tracking-wide shrink-0 animate-pulse shadow-sm shadow-indigo-500/30">
                                     Request
                                   </span>)}
                             </p>
@@ -757,26 +761,26 @@ export default function Sidebar() {
                       {
           /* Hover Quick-Action Menu for Pin / Mute */
         }
-                      <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover/item:opacity-100 flex items-center gap-0.5 bg-white dark:bg-slate-850 rounded-lg shadow-md border border-slate-100 dark:border-slate-700 p-0.5 transition duration-150 z-10">
+                      <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover/item:opacity-100 flex items-center gap-0.5 glass-surface rounded-xl shadow-lg border border-white/40 dark:border-white/10 p-1 transition duration-150 z-10 backdrop-blur-md">
                         <button
           onClick={(e) => {
             e.stopPropagation();
             togglePinConversation(c.id);
           }}
-          className={`p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 ${isPinned ? "text-indigo-600 dark:text-indigo-400 font-semibold" : "hover:text-slate-600 dark:hover:text-slate-300"}`}
+          className={`p-1.5 rounded-lg btn-spring text-slate-400 ${isPinned ? "text-indigo-600 dark:text-indigo-400 font-semibold bg-indigo-50/50 dark:bg-indigo-950/40" : "hover:text-slate-700 dark:hover:text-slate-200 hover:bg-white/50 dark:hover:bg-slate-700/50"}`}
           title={isPinned ? "Unpin Conversation" : "Pin Conversation"}
         >
-                          <Pin className={`h-3 w-3 ${isPinned ? "fill-indigo-600 dark:fill-indigo-400 rotate-45" : ""}`} />
+                          <Pin className={`h-3.5 w-3.5 ${isPinned ? "fill-indigo-600 dark:fill-indigo-400 rotate-45" : ""}`} />
                         </button>
                         <button
           onClick={(e) => {
             e.stopPropagation();
             toggleMuteConversation(c.id);
           }}
-          className={`p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 ${isMuted ? "text-rose-500 dark:text-rose-400" : "hover:text-slate-600 dark:hover:text-slate-300"}`}
+          className={`p-1.5 rounded-lg btn-spring text-slate-400 ${isMuted ? "text-rose-500 dark:text-rose-400 bg-rose-50/50 dark:bg-rose-950/40" : "hover:text-slate-700 dark:hover:text-slate-200 hover:bg-white/50 dark:hover:bg-slate-700/50"}`}
           title={isMuted ? "Unmute Conversation" : "Mute Conversation"}
         >
-                          <VolumeX className="h-3 w-3" />
+                          <VolumeX className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>;
@@ -789,16 +793,18 @@ export default function Sidebar() {
       {
     /* Create Group Modal */
   }
-      {isGroupModalOpen && <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      {isGroupModalOpen && <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-50 flex items-center justify-center p-4">
+          <div className="glass-surface border border-white/30 dark:border-white/10 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 backdrop-blur-2xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-950 flex items-center gap-1.5">
-                <Users className="h-5 w-5 text-indigo-600" />
+              <h3 className="text-base font-bold text-slate-950 dark:text-white flex items-center gap-2">
+                <div className="h-8 w-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/30">
+                  <Users className="h-4 w-4" />
+                </div>
                 New Group Chat
               </h3>
               <button
     onClick={() => setIsGroupModalOpen(false)}
-    className="text-slate-400 hover:text-slate-600 p-1 rounded-lg transition hover:bg-slate-100"
+    className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-xl transition hover:bg-white/40 dark:hover:bg-slate-800/40 btn-spring"
   >
                 <X className="h-5 w-5" />
               </button>
@@ -806,19 +812,19 @@ export default function Sidebar() {
 
             <div className="space-y-3">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 tracking-wider uppercase mb-1.5">Group Name</label>
+                <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 tracking-wider uppercase mb-1.5">Group Name</label>
                 <input
     type="text"
     value={groupName}
     onChange={(e) => setGroupName(e.target.value)}
     placeholder="e.g. Design Sync"
-    className="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/20 rounded-xl py-2.5 px-3.5 text-xs text-slate-900 placeholder-slate-400 outline-none transition"
+    className="w-full glass-input rounded-xl py-2.5 px-3.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 outline-none transition"
   />
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 tracking-wider uppercase mb-1.5">Select Members</label>
-                <div className="border border-slate-200 rounded-xl max-h-48 overflow-y-auto divide-y divide-slate-100 bg-slate-50/50">
+                <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 tracking-wider uppercase mb-1.5">Select Members</label>
+                <div className="border border-white/20 dark:border-white/10 rounded-2xl max-h-48 overflow-y-auto divide-y divide-white/10 dark:divide-white/5 bg-white/40 dark:bg-slate-800/40 backdrop-blur-md">
                   {allUsers.filter((au) => savedContactIds.includes(au.id)).length === 0 ? <div className="p-4 text-center text-xs text-slate-400">
                       No contacts available
                     </div> : allUsers.filter((au) => savedContactIds.includes(au.id)).map((au) => {
@@ -827,21 +833,21 @@ export default function Sidebar() {
       key={au.id}
       type="button"
       onClick={() => handleToggleParticipant(au.id)}
-      className="w-full py-2.5 px-3 hover:bg-slate-100/50 flex items-center justify-between text-left transition"
+      className="w-full py-2.5 px-3 hover:bg-white/50 dark:hover:bg-slate-700/50 flex items-center justify-between text-left transition spring-tactile"
     >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <img
                               src={au.avatar || getAnimalAvatar(au.name)}
                               alt={au.name}
-      className="h-7 w-7 rounded-full object-cover border border-slate-200 bg-slate-100"
+      className="h-7 w-7 rounded-full object-cover border border-white/30 dark:border-white/10 bg-slate-100 shadow-sm"
       referrerPolicy="no-referrer"
     />
                             <div className="min-w-0">
-                              <p className="text-xs font-bold text-slate-800 truncate">{au.name}</p>
-                              <p className="text-[10px] text-slate-500 truncate">{au.email}</p>
+                              <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{au.name}</p>
+                              <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{au.email}</p>
                             </div>
                           </div>
-                          <div className={`h-4 w-4 rounded border flex items-center justify-center shrink-0 transition ${isSelected ? "bg-indigo-600 border-indigo-600 text-white" : "border-slate-300 bg-white"}`}>
+                          <div className={`h-4 w-4 rounded-md border flex items-center justify-center shrink-0 transition ${isSelected ? "bg-gradient-to-br from-blue-600 to-indigo-600 border-indigo-600 text-white shadow-sm" : "border-slate-300 dark:border-slate-600 bg-white/70 dark:bg-slate-800/70"}`}>
                             {isSelected && <Check className="h-3 w-3 stroke-[3]" />}
                           </div>
                         </button>;
@@ -853,14 +859,14 @@ export default function Sidebar() {
             <div className="flex items-center gap-2 pt-2">
               <button
     onClick={() => setIsGroupModalOpen(false)}
-    className="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer"
+    className="flex-1 py-2.5 glass-surface border border-white/20 dark:border-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl transition cursor-pointer btn-spring hover:bg-white/60 dark:hover:bg-slate-800/60"
   >
                 Cancel
               </button>
               <button
     onClick={handleCreateGroup}
     disabled={!groupName.trim() || selectedParticipants.length === 0}
-    className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:hover:bg-indigo-600 text-white text-xs font-bold rounded-xl transition cursor-pointer"
+    className="flex-1 py-2.5 btn-cobalt btn-spring disabled:opacity-40 text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-md shadow-indigo-500/20"
   >
                 Create Group
               </button>

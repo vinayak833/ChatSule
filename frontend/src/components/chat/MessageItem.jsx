@@ -138,14 +138,14 @@ export default function MessageItem({
 
         {/* Hover/Tap Message Action Controls Bar */}
         <div
-          className={`absolute top-0 flex items-center gap-1 bg-white dark:bg-slate-800 rounded-lg shadow-md border border-slate-200 dark:border-slate-700 p-0.5 z-10 transition duration-150 ${
+          className={`absolute top-0 flex items-center gap-1 glass-surface rounded-xl shadow-lg border border-white/40 dark:border-white/10 p-1 z-10 backdrop-blur-md transition duration-150 ${
             isSelf ? "right-[100%] mr-2" : "left-[100%] ml-2"
           } ${selectedMessageActionsId === m.id ? "opacity-100 visible" : "opacity-0 invisible group-hover/msg:opacity-100 group-hover/msg:visible"}`}
         >
           {/* Emoji Reaction */}
           <button
             onClick={() => setActiveReactionPickerId(activeReactionPickerId === m.id ? null : m.id)}
-            className="p-1 rounded text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-700"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-white/50 dark:hover:bg-slate-700/50 btn-spring"
             title="React with Emoji"
           >
             <Smile className="h-3.5 w-3.5" />
@@ -155,7 +155,7 @@ export default function MessageItem({
           {!isEveryoneDeleted && (
             <button
               onClick={() => onReply(m)}
-              className="p-1 rounded text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-700"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-white/50 dark:hover:bg-slate-700/50 btn-spring"
               title="Reply / Quote"
             >
               <CornerUpLeft className="h-3.5 w-3.5" />
@@ -165,7 +165,7 @@ export default function MessageItem({
           {/* Pin Message */}
           <button
             onClick={() => onTogglePin(m.id)}
-            className={`p-1 rounded ${isPinned ? "text-indigo-600 dark:text-indigo-400" : "text-slate-400 hover:text-indigo-500 hover:bg-slate-100 dark:hover:bg-slate-700"}`}
+            className={`p-1.5 rounded-lg btn-spring ${isPinned ? "text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/40" : "text-slate-400 hover:text-indigo-500 hover:bg-white/50 dark:hover:bg-slate-700/50"}`}
             title={isPinned ? "Unpin message" : "Pin message"}
           >
             <Pin className={`h-3.5 w-3.5 ${isPinned ? "fill-indigo-600 dark:fill-indigo-400 rotate-45" : ""}`} />
@@ -176,14 +176,14 @@ export default function MessageItem({
             <>
               <button
                 onClick={() => onStartEdit(m.id, bodyText)}
-                className="p-1 rounded text-slate-400 hover:text-blue-500 hover:bg-slate-100 dark:hover:bg-slate-700"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-blue-500 hover:bg-white/50 dark:hover:bg-slate-700/50 btn-spring"
                 title="Edit Message"
               >
                 <Edit3 className="h-3.5 w-3.5" />
               </button>
               <button
                 onClick={() => onDeleteMessage(m.id, "everyone")}
-                className="p-1 rounded text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-700"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-white/50 dark:hover:bg-slate-700/50 btn-spring"
                 title="Delete for Everyone"
               >
                 <Trash className="h-3.5 w-3.5" />
@@ -194,7 +194,7 @@ export default function MessageItem({
           {/* Local delete for self */}
           <button
             onClick={() => onDeleteMessage(m.id, "me")}
-            className="p-1 rounded text-slate-400 hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-700"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-white/50 dark:hover:bg-slate-700/50 btn-spring"
             title="Delete for Me"
           >
             <X className="h-3.5 w-3.5" />
@@ -203,12 +203,12 @@ export default function MessageItem({
 
         {/* Inline Pop-over emoji picker */}
         {activeReactionPickerId === m.id && (
-          <div className={`absolute bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full p-1 shadow-lg z-20 flex gap-1 -top-10 ${isSelf ? "right-0" : "left-0"}`}>
+          <div className={`absolute glass-surface border border-white/40 dark:border-white/10 rounded-full p-1.5 shadow-xl z-20 flex gap-1 -top-11 backdrop-blur-md animate-in fade-in zoom-in-95 duration-150 ${isSelf ? "right-0" : "left-0"}`}>
             {["👍", "❤️", "😂", "😮", "😢", "🙏"].map((emoji) => (
               <button
                 key={emoji}
                 onClick={() => onAddReaction(m.id, emoji)}
-                className="p-1 text-sm hover:scale-125 transition"
+                className="p-1 text-base hover:scale-130 active:scale-95 transition-transform duration-150 cursor-pointer"
               >
                 {emoji}
               </button>
@@ -218,23 +218,25 @@ export default function MessageItem({
 
         {/* Bubble Container */}
         <div
-          className={`rounded-2xl relative shadow-sm flex flex-col overflow-hidden border transition-all ${
+          className={`rounded-2xl relative shadow-md flex flex-col overflow-hidden transition-all duration-200 spring-tactile ${
             isSelf
-              ? "bg-indigo-600 border-indigo-700 text-white rounded-br-none"
-              : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-bl-none"
+              ? "bubble-gradient-self rounded-br-xs text-white"
+              : "bubble-glass-peer rounded-bl-xs text-slate-800 dark:text-slate-100"
           }`}
         >
           {/* Quoted Message Block Inside Bubble */}
           {replyToData && (
             <div
-              className={`m-2 p-2 rounded-lg text-left border-l-4 border-indigo-500 text-xs flex flex-col gap-0.5 ${
-                isSelf ? "bg-indigo-700/50 text-indigo-100" : "bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400"
+              className={`m-2 p-2.5 rounded-xl text-left border-l-4 text-xs flex flex-col gap-0.5 backdrop-blur-md transition ${
+                isSelf
+                  ? "bg-white/15 border-white/80 text-white/95"
+                  : "bg-black/5 dark:bg-white/5 border-indigo-500 text-slate-700 dark:text-slate-300"
               }`}
             >
-              <span className="font-bold text-[10px] text-indigo-500 dark:text-indigo-400">
+              <span className={`font-bold text-[10px] ${isSelf ? "text-white" : "text-indigo-600 dark:text-indigo-400"}`}>
                 {replyToData.senderName}
               </span>
-              <span className="line-clamp-2 italic">
+              <span className="line-clamp-2 italic opacity-90">
                 {replyToData.content}
               </span>
             </div>
@@ -249,7 +251,7 @@ export default function MessageItem({
               </p>
             ) : m.isLocked && !isSelf ? (
               <div className="py-2.5 px-1.5 flex flex-col items-center justify-center text-center gap-3 w-56 md:w-64 select-none">
-                <div className="h-10 w-10 rounded-full bg-slate-50 dark:bg-slate-800/60 flex items-center justify-center text-indigo-500 shadow-sm border border-slate-100 dark:border-slate-700">
+                <div className="h-10 w-10 rounded-2xl bg-white/60 dark:bg-slate-800/60 flex items-center justify-center text-indigo-500 shadow-sm border border-white/40 dark:border-white/10 backdrop-blur-md">
                   <Lock className="h-4.5 w-4.5 animate-pulse" />
                 </div>
                 <div className="space-y-0.5">
@@ -270,18 +272,18 @@ export default function MessageItem({
                       type="text"
                       value={editText}
                       onChange={(e) => setEditText(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs rounded p-1 outline-none focus:ring-1 focus:ring-indigo-500"
+                      className="w-full glass-input text-slate-800 dark:text-slate-100 text-xs rounded-xl p-2 outline-none"
                     />
-                    <div className="flex justify-end gap-1">
+                    <div className="flex justify-end gap-1.5 pt-1">
                       <button
                         onClick={onCancelEdit}
-                        className="px-2 py-0.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-[9px] font-bold rounded"
+                        className="px-2.5 py-1 glass-surface border border-white/20 dark:border-white/10 text-slate-700 dark:text-slate-300 text-[10px] font-bold rounded-lg btn-spring"
                       >
                         Cancel
                       </button>
                       <button
                         onClick={() => onSaveEdit(m.id)}
-                        className="px-2 py-0.5 bg-indigo-500 hover:bg-indigo-600 text-white text-[9px] font-bold rounded"
+                        className="px-2.5 py-1 btn-cobalt text-white text-[10px] font-bold rounded-lg btn-spring shadow-sm shadow-indigo-500/20"
                       >
                         Save
                       </button>
@@ -289,18 +291,18 @@ export default function MessageItem({
                   </div>
                 ) : callLogDetails ? (
                   <div
-                    className={`flex items-center gap-3 p-2.5 rounded-xl border select-none ${
+                    className={`flex items-center gap-3 p-3 rounded-2xl border backdrop-blur-md select-none transition ${
                       callLogDetails.isMissed
                         ? isSelf
-                          ? "bg-rose-950/40 border-rose-500/40 text-rose-100"
-                          : "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300"
+                          ? "bg-rose-950/40 border-rose-500/30 text-rose-100"
+                          : "bg-rose-500/10 border-rose-500/20 text-rose-700 dark:text-rose-300"
                         : isSelf
-                        ? "bg-indigo-700/50 border-indigo-400/40 text-white"
-                        : "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100"
+                        ? "bg-white/15 border-white/20 text-white"
+                        : "glass-surface border-white/40 dark:border-white/10 text-slate-800 dark:text-slate-100"
                     }`}
                   >
                     <div
-                      className={`p-2 rounded-full shrink-0 ${
+                      className={`p-2.5 rounded-xl shrink-0 ${
                         callLogDetails.isMissed
                           ? "bg-rose-500/20 text-rose-500"
                           : "bg-emerald-500/20 text-emerald-400"
@@ -318,7 +320,7 @@ export default function MessageItem({
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-xs font-bold leading-tight">{callLogDetails.label}</span>
                         {callLogDetails.isMissed && (
-                          <span className="text-[9px] font-bold text-rose-500 uppercase tracking-wider px-1.5 py-0.2 rounded bg-rose-500/10 border border-rose-500/20">
+                          <span className="text-[9px] font-bold text-rose-500 uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/25">
                             Missed
                           </span>
                         )}
@@ -336,7 +338,7 @@ export default function MessageItem({
                             otherParticipant
                           )
                         }
-                        className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-400 border border-indigo-500/30 transition cursor-pointer flex items-center gap-1 shrink-0"
+                        className="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-white/20 hover:bg-white/30 text-current border border-white/20 transition cursor-pointer flex items-center gap-1 shrink-0 btn-spring shadow-sm"
                         title="Call back"
                       >
                         {callLogDetails.isVideo ? <Video className="h-3.5 w-3.5" /> : <Phone className="h-3.5 w-3.5" />}
@@ -361,15 +363,15 @@ export default function MessageItem({
                         return (
                           <div
                             key={attIdx}
-                            className={`rounded-xl p-3 border shadow-sm flex items-center gap-3 w-60 select-none ${
-                              isSelf ? "bg-indigo-700/40 border-indigo-500/30" : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                            className={`rounded-2xl p-3 border shadow-sm flex items-center gap-3 w-64 select-none backdrop-blur-md ${
+                              isSelf ? "bg-white/15 border-white/20" : "glass-surface border-white/40 dark:border-white/10"
                             }`}
                           >
                             <button
                               type="button"
                               onClick={() => onToggleVoicePlayback(m.id, durationSeconds)}
-                              className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 cursor-pointer ${
-                                isSelf ? "bg-white text-indigo-700" : "bg-indigo-600 text-white"
+                              className={`h-9 w-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer btn-spring shadow-sm ${
+                                isSelf ? "bg-white text-indigo-700" : "btn-cobalt text-white shadow-indigo-500/30"
                               }`}
                             >
                               {isPlaying ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current ml-0.5" />}
@@ -384,13 +386,13 @@ export default function MessageItem({
                                       key={wIdx}
                                       style={{ height: `${hVal}%` }}
                                       className={`w-1 rounded-full transition-colors ${
-                                        isPlayed ? (isSelf ? "bg-white" : "bg-indigo-600") : isSelf ? "bg-indigo-400/40" : "bg-slate-300 dark:bg-slate-700"
+                                        isPlayed ? (isSelf ? "bg-white" : "bg-indigo-600") : isSelf ? "bg-white/40" : "bg-slate-300 dark:bg-slate-700"
                                       }`}
                                     />
                                   );
                                 })}
                               </div>
-                              <div className="flex justify-between text-[8px] text-slate-400 dark:text-slate-500">
+                              <div className="flex justify-between text-[8px] opacity-75">
                                 <span>{isPlaying ? `${Math.floor((progress / 100) * parseInt(durationSeconds))}s` : "0:00"}</span>
                                 <span>{durationSeconds}s</span>
                               </div>
@@ -399,14 +401,14 @@ export default function MessageItem({
                         );
                       }
                       return (
-                        <div key={attIdx} className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 max-w-sm shadow-sm bg-white dark:bg-slate-800">
+                        <div key={attIdx} className="rounded-2xl overflow-hidden border border-white/30 dark:border-white/10 max-w-sm shadow-md glass-surface backdrop-blur-md">
                           {att.type === "image" ? (
                             <button
                               onClick={() => onLightboxImage(att.url)}
                               className="block relative group w-full text-left cursor-pointer"
                             >
                               <img src={att.url} alt={att.name} className="w-full h-auto max-h-60 object-cover" referrerPolicy="no-referrer" />
-                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center backdrop-blur-xs">
                                 <ExternalLink className="h-5 w-5 text-white" />
                               </div>
                             </button>
@@ -416,7 +418,7 @@ export default function MessageItem({
                               download={att.name}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="p-3 flex items-center justify-between gap-3 text-xs hover:bg-slate-50 dark:hover:bg-slate-700 transition text-slate-800 dark:text-slate-200"
+                              className="p-3 flex items-center justify-between gap-3 text-xs hover:bg-white/40 dark:hover:bg-slate-700/40 transition text-slate-800 dark:text-slate-200 spring-tactile"
                             >
                               <div className="flex items-center gap-2 min-w-0">
                                 <File className="h-4 w-4 text-indigo-500 shrink-0" />
@@ -433,8 +435,8 @@ export default function MessageItem({
 
                 {/* Locked indicator for sender */}
                 {m.isLocked && isSelf && (
-                  <div className="mt-2.5 flex items-center gap-1.5 text-[10px] text-indigo-100 dark:text-indigo-400 bg-indigo-700/50 dark:bg-slate-800/60 p-2 rounded-xl border border-indigo-500/30 dark:border-slate-700/40">
-                    <Lock className="h-3.5 w-3.5 text-indigo-200 dark:text-indigo-400 animate-pulse shrink-0" />
+                  <div className="mt-2.5 flex items-center gap-1.5 text-[10px] text-white/90 bg-white/15 p-2 rounded-xl border border-white/20 backdrop-blur-sm">
+                    <Lock className="h-3.5 w-3.5 text-white animate-pulse shrink-0" />
                     <span>Locked for recipient until {new Date(m.unlockAt).toLocaleString()}</span>
                   </div>
                 )}
@@ -443,7 +445,7 @@ export default function MessageItem({
           </div>
 
           {/* Bubble Footer */}
-          <div className={`px-3 pb-1.5 flex items-center justify-end gap-1.5 text-[9px] ${isSelf ? "text-indigo-200/90" : "text-slate-400 dark:text-slate-500"}`}>
+          <div className={`px-3 pb-1.5 flex items-center justify-end gap-1.5 text-[9px] ${isSelf ? "text-white/80" : "text-slate-400 dark:text-slate-500"}`}>
             {hasEdited && !isEveryoneDeleted && <span className="text-[8px] font-semibold italic uppercase">edited</span>}
             <span>
               {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
@@ -455,7 +457,7 @@ export default function MessageItem({
                 ) : isRead ? (
                   <CheckCheck className="h-3.5 w-3.5 text-emerald-300 stroke-[2.5]" />
                 ) : (
-                  <Check className="h-3.5 w-3.5 text-indigo-300 stroke-[2.5]" />
+                  <Check className="h-3.5 w-3.5 text-white/90 stroke-[2.5]" />
                 )}
               </span>
             )}
@@ -477,10 +479,10 @@ export default function MessageItem({
                     key={emoji}
                     onClick={() => onAddReaction(m.id, emoji)}
                     title={reactingUsers}
-                    className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm text-[10px] py-0.5 px-1.5 rounded-full flex items-center gap-1 hover:border-indigo-400 transition"
+                    className="glass-surface border border-white/40 dark:border-white/10 shadow-sm text-[10px] py-0.5 px-2 rounded-full flex items-center gap-1 hover:border-indigo-400 spring-tactile backdrop-blur-md cursor-pointer"
                   >
                     <span>{emoji}</span>
-                    <span className="text-slate-500 dark:text-slate-400 font-bold">{count}</span>
+                    <span className="text-slate-600 dark:text-slate-300 font-bold">{count}</span>
                   </button>
                 );
               });

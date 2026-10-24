@@ -125,11 +125,11 @@ export default function CommandPalette() {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-start justify-center pt-[15vh] p-4 select-none">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl flex flex-col overflow-hidden max-h-[50vh] transition-colors">
+    <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-xl z-50 flex items-start justify-center pt-[15vh] p-4 select-none animate-in fade-in duration-150">
+      <div className="glass-surface border border-white/40 dark:border-white/10 rounded-3xl max-w-lg w-full shadow-2xl flex flex-col overflow-hidden max-h-[50vh] backdrop-blur-2xl">
         {/* Search header */}
-        <div className="p-4 border-b border-slate-100 dark:border-slate-800/80 flex items-center gap-3">
-          <Search className="h-5 w-5 text-slate-400 dark:text-slate-500 shrink-0" />
+        <div className="p-4 border-b border-white/20 dark:border-white/10 flex items-center gap-3">
+          <Search className="h-5 w-5 text-indigo-500 shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -140,27 +140,27 @@ export default function CommandPalette() {
             }}
             onKeyDown={handleKeyDown}
             placeholder="Type name, email, or group to jump to..."
-            className="flex-1 bg-transparent text-sm text-slate-800 dark:text-slate-100 outline-none placeholder-slate-400 dark:placeholder-slate-500"
+            className="flex-1 bg-transparent text-sm text-slate-800 dark:text-white outline-none placeholder-slate-400 dark:placeholder-slate-400 font-medium"
           />
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[10px] font-medium text-slate-500 dark:text-slate-400 shrink-0">
+          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg border border-white/30 dark:border-white/10 glass-surface text-[10px] font-bold text-slate-500 dark:text-slate-400 shrink-0 shadow-xs">
             ESC
           </kbd>
           <button
             onClick={() => setCommandPaletteOpen(false)}
-            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-xl hover:bg-white/40 dark:hover:bg-slate-800/40 transition btn-spring"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Results List */}
-        <div ref={listRef} className="flex-1 overflow-y-auto p-2 divide-y divide-transparent min-h-0">
+        <div ref={listRef} className="flex-1 overflow-y-auto p-2.5 divide-y divide-transparent min-h-0 custom-scrollbar">
           {flatItems.length === 0 ? (
             <div className="p-8 text-center text-slate-400 dark:text-slate-500 text-xs">
               No direct chats or team contacts found matching "{query}"
             </div>
           ) : (
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               {flatItems.map((item, idx) => {
                 const isActive = idx === selectedIndex;
                 return (
@@ -168,32 +168,32 @@ export default function CommandPalette() {
                     key={`${item.type}-${item.id}`}
                     onClick={() => handleSelect(item)}
                     onMouseEnter={() => setSelectedIndex(idx)}
-                    className={`w-full text-left p-3 rounded-xl flex items-center justify-between gap-3 transition cursor-pointer ${
+                    className={`w-full text-left p-3 rounded-2xl flex items-center justify-between gap-3 transition cursor-pointer spring-tactile ${
                       isActive
-                        ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-200 border-l-2 border-indigo-600'
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50/50 dark:hover:bg-slate-800/40'
+                        ? 'bg-gradient-to-r from-blue-600/15 via-indigo-600/20 to-indigo-600/10 dark:from-blue-600/25 dark:to-indigo-600/15 text-indigo-950 dark:text-white border border-indigo-500/30 shadow-sm'
+                        : 'text-slate-700 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800/40 border border-transparent'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className={`p-2 rounded-lg shrink-0 ${
-                        isActive ? 'bg-indigo-100 dark:bg-indigo-900/60' : 'bg-slate-100 dark:bg-slate-800'
+                      <div className={`p-2 rounded-xl shrink-0 ${
+                        isActive ? 'bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-sm shadow-indigo-500/30' : 'glass-surface border border-white/20 text-slate-500'
                       }`}>
                         {item.type === 'conversation' ? (
-                           <MessageSquare className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                           <MessageSquare className="h-4 w-4" />
                         ) : (
-                          <Users className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+                          <Users className="h-4 w-4" />
                         )}
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-bold truncate">{item.name}</p>
-                        <p className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                           {item.type === 'conversation' ? 'Active Conversation' : item.email}
                         </p>
                       </div>
                     </div>
 
                     {isActive && (
-                      <span className="text-[10px] text-indigo-600 dark:text-indigo-400 flex items-center gap-1 font-semibold shrink-0">
+                      <span className="text-[10px] text-indigo-600 dark:text-indigo-400 flex items-center gap-1 font-bold shrink-0">
                         Jump to
                         <CornerDownLeft className="h-3 w-3" />
                       </span>
@@ -206,13 +206,13 @@ export default function CommandPalette() {
         </div>
 
         {/* Footer shortcuts helper */}
-        <div className="px-4 py-2 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 shrink-0 font-sans">
+        <div className="px-4 py-2.5 glass-surface border-t border-white/20 dark:border-white/10 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 shrink-0 font-sans">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold">↑↓</kbd> Navigate
+              <kbd className="px-1.5 py-0.5 rounded-md border border-white/30 dark:border-white/10 glass-surface font-bold text-[9px]">↑↓</kbd> Navigate
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold">Enter</kbd> Open
+              <kbd className="px-1.5 py-0.5 rounded-md border border-white/30 dark:border-white/10 glass-surface font-bold text-[9px]">Enter</kbd> Open
             </span>
           </div>
           <div className="flex items-center gap-1">
