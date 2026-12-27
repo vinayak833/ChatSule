@@ -252,12 +252,12 @@ export default function Sidebar() {
     const date = new Date(isoString);
     return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
-  return <div className="w-full md:w-80 h-full border-r border-slate-200/50 dark:border-white/10 glass-sidebar flex flex-col shrink-0 select-none shadow-sm transition-colors duration-150 relative z-20">
+  return <div className="w-full md:w-80 lg:w-[21rem] h-full border-r border-slate-200/50 dark:border-white/10 glass-sidebar flex flex-col shrink-0 select-none shadow-sm transition-colors duration-150 relative z-20">
       {
     /* Current User Header */
   }
-      <div className="p-4 border-b border-slate-200/40 dark:border-white/10 flex items-center justify-between bg-white/40 dark:bg-slate-900/40 backdrop-blur-md">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="p-3 sm:p-4 border-b border-slate-200/40 dark:border-white/10 flex items-center justify-between gap-2 bg-white/40 dark:bg-slate-900/40 backdrop-blur-md">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <div className="relative shrink-0">
             <img
               src={user?.avatar || getAnimalAvatar(user?.name)}
@@ -272,7 +272,7 @@ export default function Sidebar() {
             <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user?.email}</p>
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
           {
     /* Command Palette Button */
   }

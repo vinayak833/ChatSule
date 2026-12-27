@@ -102,27 +102,27 @@ export default function CallOverlay() {
   if (callState === "idle") return null;
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-2xl z-50 flex flex-col items-center justify-between p-6 text-slate-100 font-sans select-none animate-in fade-in duration-200">
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-2xl z-50 flex flex-col items-center justify-between p-3 sm:p-6 text-slate-100 font-sans select-none animate-in fade-in duration-200">
       
       {/* Top Bar: Connection details / Encryption badge */}
-      <div className="w-full max-w-4xl flex items-center justify-between glass-surface border border-white/20 dark:border-white/10 rounded-2xl px-5 py-3.5 backdrop-blur-xl shadow-xl">
-        <div className="flex items-center gap-2 text-indigo-400 text-xs font-bold tracking-wide uppercase">
-          <Sparkles className="h-4 w-4 animate-pulse" />
-          <span>{callType === "video" ? "HD Video Link" : "Secure Voice Link"}</span>
+      <div className="w-full max-w-4xl flex items-center justify-between gap-2 glass-surface border border-white/20 dark:border-white/10 rounded-2xl px-3 py-2.5 sm:px-5 sm:py-3.5 backdrop-blur-xl shadow-xl">
+        <div className="flex items-center gap-1.5 sm:gap-2 text-indigo-400 text-[11px] sm:text-xs font-bold tracking-wide uppercase min-w-0">
+          <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-pulse shrink-0" />
+          <span className="truncate">{callType === "video" ? "HD Video Link" : "Secure Voice Link"}</span>
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
+        <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium shrink-0">
           <Lock className="h-3.5 w-3.5 text-emerald-400" />
-          <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">End-to-End Encrypted</span>
+          <span className="hidden sm:inline text-[10px] text-emerald-400 font-bold uppercase tracking-widest">End-to-End Encrypted</span>
         </div>
 
-        <div className="text-xs font-mono text-slate-200 glass-surface px-3 py-1 rounded-full border border-white/20">
+        <div className="text-[11px] sm:text-xs font-mono text-slate-200 glass-surface px-2.5 sm:px-3 py-1 rounded-full border border-white/20 shrink-0">
           {callState === "connected" ? formatDuration(callDuration) : connectionStatus}
         </div>
       </div>
 
       {/* Main content viewport */}
-      <div className="flex-1 w-full max-w-4xl flex items-center justify-center my-6 relative overflow-hidden rounded-3xl border border-white/20 dark:border-white/10 glass-surface shadow-2xl backdrop-blur-xl">
+      <div className="flex-1 w-full max-w-4xl flex items-center justify-center my-3 sm:my-6 relative overflow-hidden rounded-3xl border border-white/20 dark:border-white/10 glass-surface shadow-2xl backdrop-blur-xl">
         
         {/* Error Notification Alert */}
         {errorMessage && (
@@ -223,7 +223,7 @@ export default function CallOverlay() {
                 )}
 
                 {/* Local Picture-in-Picture Floating Video */}
-                <div className="absolute bottom-4 right-4 w-32 h-44 md:w-40 md:h-56 bg-slate-900 border border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl z-30 group cursor-pointer">
+                <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 w-24 h-36 sm:w-32 sm:h-44 md:w-40 md:h-56 bg-slate-900 border border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl z-30 group cursor-pointer">
                   {isCameraOff ? (
                     <div className="w-full h-full flex flex-col items-center justify-center bg-slate-800 text-slate-400 text-[10px] font-bold p-2 text-center">
                       <VideoOff className="h-5 w-5 mb-1.5 text-slate-500" />
@@ -323,7 +323,7 @@ export default function CallOverlay() {
       </div>
 
       {/* Bottom Bar: Action buttons and controllers */}
-      <div className="w-full max-w-md glass-dock border border-white/20 dark:border-white/10 rounded-full px-6 py-4 backdrop-blur-2xl shadow-2xl flex items-center justify-center gap-6">
+      <div className="w-full max-w-md glass-dock border border-white/20 dark:border-white/10 rounded-full px-4 py-3 sm:px-6 sm:py-4 backdrop-blur-2xl shadow-2xl flex items-center justify-center gap-3 sm:gap-6">
         
         {/* INCOMING ACTION CALLPAD */}
         {callState === "ringing_incoming" ? (

@@ -575,25 +575,26 @@ export default function SettingsView() {
       </AnimatePresence>
 
       {/* Header Panel */}
-      <div className="h-16 border-b border-white/30 dark:border-white/10 glass-surface shrink-0 px-6 flex items-center justify-between shadow-sm select-none backdrop-blur-xl">
-        <div className="flex items-center gap-3">
+      <div className="h-16 border-b border-white/30 dark:border-white/10 glass-surface shrink-0 px-3 sm:px-6 flex items-center justify-between gap-2 shadow-sm select-none backdrop-blur-xl">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             onClick={() => setSettingsOpen(false)}
-            className="p-2 hover:bg-white/40 dark:hover:bg-slate-800/50 rounded-xl text-slate-500 dark:text-slate-400 transition cursor-pointer btn-spring"
+            className="p-2 hover:bg-white/40 dark:hover:bg-slate-800/50 rounded-xl text-slate-500 dark:text-slate-400 transition cursor-pointer shrink-0 btn-spring"
             title="Go Back to Chat"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">System Settings</h1>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-none">Configure profile preferences, security parameters & themes</p>
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">System Settings</h1>
+            <p className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 leading-none truncate">Configure profile preferences, security parameters & themes</p>
           </div>
         </div>
         <button
           onClick={() => setSettingsOpen(false)}
-          className="text-xs font-semibold px-4 py-2 rounded-xl glass-surface border border-white/30 dark:border-white/10 text-indigo-600 dark:text-indigo-400 hover:bg-white/60 dark:hover:bg-slate-800/60 transition cursor-pointer btn-spring shadow-xs"
+          className="text-xs font-semibold px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl glass-surface border border-white/30 dark:border-white/10 text-indigo-600 dark:text-indigo-400 hover:bg-white/60 dark:hover:bg-slate-800/60 transition cursor-pointer shrink-0 btn-spring shadow-xs"
         >
-          Close Settings
+          <span className="sm:hidden">Done</span>
+          <span className="hidden sm:inline">Close Settings</span>
         </button>
       </div>
 

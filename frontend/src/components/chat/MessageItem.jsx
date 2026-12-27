@@ -119,18 +119,18 @@ export default function MessageItem({
         if (e.target.closest("button") || e.target.closest(".reaction-picker-overlay")) return;
         setSelectedMessageActionsId(selectedMessageActionsId === m.id ? null : m.id);
       }}
-      className={`flex items-end gap-3 group/msg ${isSelf ? "justify-end" : "justify-start"} cursor-pointer`}
+      className={`flex items-end gap-2 sm:gap-3 group/msg ${isSelf ? "justify-end" : "justify-start"} cursor-pointer`}
     >
       {!isSelf && (
         <img
           src={senderAvatar}
           alt={senderName}
-          className="h-8 w-8 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-800 bg-slate-100"
+          className="h-7 w-7 sm:h-8 sm:w-8 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-800 bg-slate-100"
           referrerPolicy="no-referrer"
         />
       )}
 
-      <div className="max-w-[70%] space-y-1 relative">
+      <div className="max-w-[85%] sm:max-w-[75%] md:max-w-[70%] min-w-0 space-y-1 relative">
         {/* Sender Name in Group Chat */}
         {!isSelf && activeConversation?.type === "group" && (
           <p className="text-[10px] text-slate-400 dark:text-slate-500 font-bold tracking-wide pl-1">{senderName}</p>
@@ -138,8 +138,8 @@ export default function MessageItem({
 
         {/* Hover/Tap Message Action Controls Bar */}
         <div
-          className={`absolute top-0 flex items-center gap-1 glass-surface rounded-xl shadow-lg border border-white/40 dark:border-white/10 p-1 z-10 backdrop-blur-md transition duration-150 ${
-            isSelf ? "right-[100%] mr-2" : "left-[100%] ml-2"
+          className={`absolute -top-11 sm:top-0 flex items-center gap-0.5 sm:gap-1 glass-surface rounded-xl shadow-lg border border-white/40 dark:border-white/10 p-1 z-20 backdrop-blur-md transition duration-150 ${
+            isSelf ? "right-0 sm:right-[100%] sm:mr-2" : "left-0 sm:left-[100%] sm:ml-2"
           } ${selectedMessageActionsId === m.id ? "opacity-100 visible" : "opacity-0 invisible group-hover/msg:opacity-100 group-hover/msg:visible"}`}
         >
           {/* Emoji Reaction */}
@@ -250,7 +250,7 @@ export default function MessageItem({
                 This message was deleted
               </p>
             ) : m.isLocked && !isSelf ? (
-              <div className="py-2.5 px-1.5 flex flex-col items-center justify-center text-center gap-3 w-56 md:w-64 select-none">
+              <div className="py-2.5 px-1.5 flex flex-col items-center justify-center text-center gap-3 w-full max-w-[16rem] select-none">
                 <div className="h-10 w-10 rounded-2xl bg-white/60 dark:bg-slate-800/60 flex items-center justify-center text-indigo-500 shadow-sm border border-white/40 dark:border-white/10 backdrop-blur-md">
                   <Lock className="h-4.5 w-4.5 animate-pulse" />
                 </div>
@@ -291,41 +291,43 @@ export default function MessageItem({
                   </div>
                 ) : callLogDetails ? (
                   <div
-                    className={`flex items-center gap-3 p-3 rounded-2xl border backdrop-blur-md select-none transition ${
+                    className={`flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-2xl border backdrop-blur-md select-none transition ${
                       callLogDetails.isMissed
                         ? isSelf
                           ? "bg-rose-950/40 border-rose-500/30 text-rose-100"
                           : "bg-rose-500/10 border-rose-500/20 text-rose-700 dark:text-rose-300"
                         : isSelf
                         ? "bg-white/15 border-white/20 text-white"
-                        : "glass-surface border-white/40 dark:border-white/10 text-slate-800 dark:text-slate-100"
+                        : "glass-surface border-slate-200/80 dark:border-white/10 text-slate-800 dark:text-slate-100"
                     }`}
                   >
                     <div
-                      className={`p-2.5 rounded-xl shrink-0 ${
+                      className={`p-2 sm:p-2.5 rounded-xl shrink-0 ${
                         callLogDetails.isMissed
-                          ? "bg-rose-500/20 text-rose-500"
-                          : "bg-emerald-500/20 text-emerald-400"
+                          ? "bg-rose-500/20 text-rose-400"
+                          : isSelf
+                          ? "bg-white/20 text-white"
+                          : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                       }`}
                     >
                       {callLogDetails.isMissed ? (
-                        <PhoneMissed className="h-4.5 w-4.5" />
+                        <PhoneMissed className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                       ) : callLogDetails.isVideo ? (
-                        <Video className="h-4.5 w-4.5" />
+                        <Video className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                       ) : (
-                        <PhoneCall className="h-4.5 w-4.5" />
+                        <PhoneCall className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                       )}
                     </div>
-                    <div className="flex-1 min-w-0 text-left">
+                    <div className="flex-1 min-w-[110px] text-left">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-bold leading-tight">{callLogDetails.label}</span>
+                        <span className="text-xs font-bold leading-tight whitespace-nowrap">{callLogDetails.label}</span>
                         {callLogDetails.isMissed && (
                           <span className="text-[9px] font-bold text-rose-500 uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/25">
                             Missed
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] opacity-80 mt-0.5 font-medium">
+                      <p className="text-[11px] opacity-85 mt-0.5 font-medium whitespace-nowrap">
                         {callLogDetails.statusText}
                       </p>
                     </div>
@@ -338,7 +340,7 @@ export default function MessageItem({
                             otherParticipant
                           )
                         }
-                        className="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-white/20 hover:bg-white/30 text-current border border-white/20 transition cursor-pointer flex items-center gap-1 shrink-0 btn-spring shadow-sm"
+                        className="w-full sm:w-auto px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-white/20 hover:bg-white/30 text-current border border-white/25 transition cursor-pointer flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap btn-spring shadow-sm"
                         title="Call back"
                       >
                         {callLogDetails.isVideo ? <Video className="h-3.5 w-3.5" /> : <Phone className="h-3.5 w-3.5" />}
@@ -347,7 +349,7 @@ export default function MessageItem({
                     )}
                   </div>
                 ) : (
-                  <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
                     {highlightQuery(bodyText, searchQuery)}
                   </p>
                 )}
@@ -363,7 +365,7 @@ export default function MessageItem({
                         return (
                           <div
                             key={attIdx}
-                            className={`rounded-2xl p-3 border shadow-sm flex items-center gap-3 w-64 select-none backdrop-blur-md ${
+                            className={`rounded-2xl p-3 border shadow-sm flex items-center gap-3 w-full min-w-[200px] max-w-[16rem] select-none backdrop-blur-md ${
                               isSelf ? "bg-white/15 border-white/20" : "glass-surface border-white/40 dark:border-white/10"
                             }`}
                           >

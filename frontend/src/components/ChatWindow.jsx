@@ -506,7 +506,7 @@ export default function ChatWindow() {
       {/* Messages Viewer Area */}
       <div
         ref={messageContainerRef}
-        className="flex-1 overflow-y-auto p-6 space-y-4 min-h-0 select-text bg-slate-50 dark:bg-slate-950 transition-colors duration-150"
+        className="flex-1 overflow-y-auto p-3 sm:p-5 md:p-6 space-y-3 sm:space-y-4 min-h-0 select-text bg-slate-50 dark:bg-slate-950 transition-colors duration-150"
       >
         {hasMoreMessages && (
           <div className="flex justify-center pb-2">

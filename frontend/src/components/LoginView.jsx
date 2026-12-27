@@ -99,7 +99,7 @@ export default function LoginView() {
   };
 
   return (
-    <div className="min-h-full w-full overflow-y-auto flex items-center justify-center p-3 sm:p-6 lg:p-8 bg-gradient-to-br from-slate-100 via-indigo-50/75 to-blue-100/75 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 selection:bg-indigo-500/20 selection:text-indigo-800 relative py-8">
+    <div className="h-full w-full overflow-y-auto overscroll-contain flex flex-col items-center p-3 sm:p-6 lg:p-8 bg-gradient-to-br from-slate-100 via-indigo-50/75 to-blue-100/75 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 selection:bg-indigo-500/20 selection:text-indigo-800 relative py-5 sm:py-8">
       {/* Background ambient decorative glows */}
       <div className="fixed top-1/4 left-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-[120px] pointer-events-none" />
       <div className="fixed bottom-1/4 right-1/4 w-96 h-96 bg-indigo-500/20 rounded-full blur-[120px] pointer-events-none" />
@@ -108,9 +108,9 @@ export default function LoginView() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full max-w-2xl glass-surface border border-slate-200/80 dark:border-white/10 rounded-3xl shadow-2xl shadow-slate-900/10 dark:shadow-black/40 backdrop-blur-2xl relative overflow-hidden"
+        className="w-full max-w-2xl my-auto shrink-0 glass-surface border border-slate-200/80 dark:border-white/10 rounded-3xl shadow-2xl shadow-slate-900/10 dark:shadow-black/40 backdrop-blur-2xl relative overflow-hidden"
       >
-        <div className="p-6 sm:p-8">
+        <div className="p-4 sm:p-8">
           {/* Header */}
           <div className="flex items-center gap-3.5 mb-6">
             <ChatsuleIcon className="h-12 w-12 shrink-0 drop-shadow-lg shadow-indigo-500/30" />
@@ -197,7 +197,7 @@ export default function LoginView() {
                     <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 tracking-wider uppercase mb-2">
                       Choose Avatar
                     </label>
-                    <div className="grid grid-cols-6 gap-2">
+                    <div className="grid grid-cols-5 sm:grid-cols-6 gap-2">
                       {AVATAR_PRESETS.map((url, idx) => (
                         <button
                           key={idx}
@@ -292,7 +292,7 @@ export default function LoginView() {
 
             {/* DEMO ACCOUNTS DIRECTLY BELOW SIGN IN BUTTON */}
             <div className="mt-6 pt-5 border-t border-slate-200/80 dark:border-white/10">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                   Demo Accounts (3)
                 </span>
