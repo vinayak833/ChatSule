@@ -224,17 +224,17 @@ export default function CallOverlay() {
                 )}
 
                 {!isRemoteVideoVisible && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/85 backdrop-blur-xs z-10 space-y-4 px-6 select-none">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/85 backdrop-blur-xs z-10 space-y-3.5 px-5 pb-28 sm:pb-0 select-none">
                     <div className="relative">
                       <div className="absolute -inset-4 rounded-full bg-indigo-500/20 animate-ping" />
                       <img
                         src={activePeer?.avatar || getAnimalAvatar(activePeer?.name)}
                         alt={activePeer?.name}
-                        className="h-24 w-24 rounded-full border-2 border-indigo-500/60 shadow-2xl object-cover relative z-10"
+                        className="h-20 w-20 sm:h-24 sm:w-24 rounded-full border-2 border-indigo-500/60 shadow-2xl object-cover relative z-10"
                         referrerPolicy="no-referrer"
                       />
                     </div>
-                    <div className="text-center space-y-1.5 z-10 max-w-sm">
+                    <div className="text-center space-y-1.5 z-10 max-w-xs sm:max-w-sm">
                       <h3 className="text-base font-bold text-white tracking-tight">{activePeer?.name}</h3>
                       <div className="flex items-center justify-center gap-2 text-xs text-indigo-300">
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -244,7 +244,7 @@ export default function CallOverlay() {
                         <p className="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2 mt-2 leading-relaxed">
                           {hasTurnServer
                             ? "Negotiating relay connection across networks..."
-                            : "Direct P2P link blocked (common on 4G/5G cellular NAT). Add METERED_API_KEY or TURN_URLS in Render, or connect both devices to Wi-Fi."}
+                            : "Cellular 4G/5G NAT blocked direct P2P video. Add TURN relay credentials in Render or switch both devices to Wi-Fi."}
                         </p>
                       )}
                     </div>
