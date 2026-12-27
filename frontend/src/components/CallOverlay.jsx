@@ -26,6 +26,9 @@ export default function CallOverlay() {
     isMuted,
     isCameraOff,
     connectionStatus,
+    iceState,
+    hasTurnServer,
+    isRemoteVideoLive,
     errorMessage,
     localStream,
     remoteStream,
@@ -41,11 +44,11 @@ export default function CallOverlay() {
   const remoteVideoRef = useRef(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isAutoplayMuted, setIsAutoplayMuted] = useState(false);
+  const [hasVideoFrames, setHasVideoFrames] = useState(false);
 
   const activePeer = callState === "ringing_incoming" ? caller : receiver;
-  const hasRemoteVideo = Boolean(
-    remoteStream && remoteStream.getVideoTracks().some((track) => track.readyState !== "ended")
-  );
+  const isIceConnected = iceState === "connected" || iceState === "completed";
+  const isRemoteVideoVisible = hasVideoFrames || (isRemoteVideoLive && isIceConnected);
 
   // Format call duration: HH:MM:SS or MM:SS
   const formatDuration = (seconds) => {
@@ -92,37 +95,47 @@ export default function CallOverlay() {
   // Bind remote stream
   useEffect(() => {
     if (remoteVideoRef.current && remoteStream) {
-      remoteVideoRef.current.srcObject = remoteStream;
+      if (remoteVideoRef.current.srcObject !== remoteStream) {
+        remoteVideoRef.current.srcObject = remoteStream;
+      }
       playRemoteMedia(remoteVideoRef.current);
     } else if (!remoteStream) {
       setIsAutoplayMuted(false);
+      setHasVideoFrames(false);
     }
   }, [remoteStream, callState]);
+
+  useEffect(() => {
+    if (callState === "idle") {
+      setHasVideoFrames(false);
+      setIsAutoplayMuted(false);
+    }
+  }, [callState]);
 
   if (callState === "idle") return null;
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-2xl z-50 flex flex-col items-center justify-between p-3 sm:p-6 text-slate-100 font-sans select-none animate-in fade-in duration-200">
+    <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-2xl z-50 flex flex-col items-center justify-between p-3 sm:p-6 text-slate-100 font-sans select-none animate-in fade-in duration-200">
       
       {/* Top Bar: Connection details / Encryption badge */}
-      <div className="w-full max-w-4xl flex items-center justify-between gap-2 glass-surface border border-white/20 dark:border-white/10 rounded-2xl px-3 py-2.5 sm:px-5 sm:py-3.5 backdrop-blur-xl shadow-xl">
+      <div className="w-full max-w-4xl flex items-center justify-between gap-2 bg-slate-900/80 border border-white/15 rounded-2xl px-3 py-2.5 sm:px-5 sm:py-3.5 backdrop-blur-xl shadow-xl">
         <div className="flex items-center gap-1.5 sm:gap-2 text-indigo-400 text-[11px] sm:text-xs font-bold tracking-wide uppercase min-w-0">
           <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-pulse shrink-0" />
           <span className="truncate">{callType === "video" ? "HD Video Link" : "Secure Voice Link"}</span>
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium shrink-0">
+        <div className="flex items-center gap-1.5 text-xs text-slate-300 font-medium shrink-0">
           <Lock className="h-3.5 w-3.5 text-emerald-400" />
           <span className="hidden sm:inline text-[10px] text-emerald-400 font-bold uppercase tracking-widest">End-to-End Encrypted</span>
         </div>
 
-        <div className="text-[11px] sm:text-xs font-mono text-slate-200 glass-surface px-2.5 sm:px-3 py-1 rounded-full border border-white/20 shrink-0">
-          {callState === "connected" ? formatDuration(callDuration) : connectionStatus}
+        <div className="text-[11px] sm:text-xs font-mono text-white bg-slate-800/90 px-2.5 sm:px-3 py-1 rounded-full border border-white/15 shrink-0">
+          {callState === "connected" && isIceConnected ? formatDuration(callDuration) : connectionStatus}
         </div>
       </div>
 
       {/* Main content viewport */}
-      <div className="flex-1 w-full max-w-4xl flex items-center justify-center my-3 sm:my-6 relative overflow-hidden rounded-3xl border border-white/20 dark:border-white/10 glass-surface shadow-2xl backdrop-blur-xl">
+      <div className="flex-1 w-full max-w-4xl flex items-center justify-center my-3 sm:my-6 relative overflow-hidden rounded-3xl border border-white/15 bg-slate-900/75 shadow-2xl backdrop-blur-xl">
         
         {/* Error Notification Alert */}
         {errorMessage && (
@@ -186,7 +199,16 @@ export default function CallOverlay() {
                   ref={remoteVideoRef}
                   autoPlay
                   playsInline
-                  onLoadedMetadata={(e) => playRemoteMedia(e.currentTarget)}
+                  onLoadedMetadata={(e) => {
+                    playRemoteMedia(e.currentTarget);
+                    if (e.currentTarget.videoWidth > 0) setHasVideoFrames(true);
+                  }}
+                  onPlaying={(e) => {
+                    if (e.currentTarget.videoWidth > 0) setHasVideoFrames(true);
+                  }}
+                  onResize={(e) => {
+                    if (e.currentTarget.videoWidth > 0) setHasVideoFrames(true);
+                  }}
                   className={`w-full h-full ${isFullscreen ? "object-contain" : "object-cover"} transition-all duration-300`}
                 />
 
@@ -201,8 +223,8 @@ export default function CallOverlay() {
                   </button>
                 )}
 
-                {!hasRemoteVideo && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-xs z-10 space-y-4 select-none">
+                {!isRemoteVideoVisible && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/85 backdrop-blur-xs z-10 space-y-4 px-6 select-none">
                     <div className="relative">
                       <div className="absolute -inset-4 rounded-full bg-indigo-500/20 animate-ping" />
                       <img
@@ -212,12 +234,19 @@ export default function CallOverlay() {
                         referrerPolicy="no-referrer"
                       />
                     </div>
-                    <div className="text-center space-y-1 z-10">
+                    <div className="text-center space-y-1.5 z-10 max-w-sm">
                       <h3 className="text-base font-bold text-white tracking-tight">{activePeer?.name}</h3>
                       <div className="flex items-center justify-center gap-2 text-xs text-indigo-300">
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        <span>Connecting video link...</span>
+                        <span>{isIceConnected ? "Waiting for peer camera stream..." : "Connecting video link..."}</span>
                       </div>
+                      {callDuration >= 6 && !isIceConnected && (
+                        <p className="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2 mt-2 leading-relaxed">
+                          {hasTurnServer
+                            ? "Negotiating relay connection across networks..."
+                            : "Direct P2P link blocked (common on 4G/5G cellular NAT). Add METERED_API_KEY or TURN_URLS in Render, or connect both devices to Wi-Fi."}
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}
@@ -323,7 +352,7 @@ export default function CallOverlay() {
       </div>
 
       {/* Bottom Bar: Action buttons and controllers */}
-      <div className="w-full max-w-md glass-dock border border-white/20 dark:border-white/10 rounded-full px-4 py-3 sm:px-6 sm:py-4 backdrop-blur-2xl shadow-2xl flex items-center justify-center gap-3 sm:gap-6">
+      <div className="w-full max-w-md bg-slate-900/85 border border-white/15 rounded-full px-4 py-3 sm:px-6 sm:py-4 backdrop-blur-2xl shadow-2xl flex items-center justify-center gap-3 sm:gap-6">
         
         {/* INCOMING ACTION CALLPAD */}
         {callState === "ringing_incoming" ? (
@@ -358,7 +387,7 @@ export default function CallOverlay() {
               className={`h-12 w-12 rounded-full flex items-center justify-center border transition cursor-pointer disabled:opacity-30 btn-spring ${
                 isMuted
                   ? "bg-rose-500/25 border-rose-500 text-rose-400 hover:bg-rose-500/40"
-                  : "glass-surface border-white/20 text-slate-200 hover:bg-white/20"
+                  : "bg-slate-800/90 border-white/15 text-white hover:bg-slate-700"
               }`}
               title={isMuted ? "Unmute Mic" : "Mute Mic"}
             >
@@ -373,7 +402,7 @@ export default function CallOverlay() {
                 className={`h-12 w-12 rounded-full flex items-center justify-center border transition cursor-pointer disabled:opacity-30 btn-spring ${
                   isCameraOff
                     ? "bg-rose-500/25 border-rose-500 text-rose-400 hover:bg-rose-500/40"
-                    : "glass-surface border-white/20 text-slate-200 hover:bg-white/20"
+                    : "bg-slate-800/90 border-white/15 text-white hover:bg-slate-700"
                 }`}
                 title={isCameraOff ? "Turn Video On" : "Turn Video Off"}
               >

@@ -84,7 +84,7 @@ router.post("/messages/:conversationId/read", authMiddleware, markMessagesAsRead
 router.get("/notifications", authMiddleware, getNotifications);
 router.post("/notifications/read", authMiddleware, markNotificationsAsRead);
 router.post("/upload", authMiddleware, upload.single("file"), uploadFile);
-router.get("/call/ice-servers", authMiddleware, (req, res) => {
+router.get("/call/ice-servers", authMiddleware, async (req, res) => {
   const iceServers = [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
@@ -93,6 +93,23 @@ router.get("/call/ice-servers", authMiddleware, (req, res) => {
     { urls: "stun:stun4.l.google.com:19302" }
   ];
 
+  // Optional Metered.ca OpenRelay dynamic TURN credentials (free tier supports 4G/5G NAT traversal)
+  if (process.env.METERED_DOMAIN && process.env.METERED_API_KEY) {
+    try {
+      const meteredUrl = `https://${process.env.METERED_DOMAIN}/api/v1/turn/credentials?apiKey=${encodeURIComponent(process.env.METERED_API_KEY)}`;
+      const response = await fetch(meteredUrl);
+      if (response.ok) {
+        const dynamicServers = await response.json();
+        if (Array.isArray(dynamicServers) && dynamicServers.length > 0) {
+          return res.json({ success: true, iceServers: [...dynamicServers, ...iceServers], hasTurn: true });
+        }
+      }
+    } catch (err) {
+      console.warn("[ICE] Metered TURN fetch failed, falling back:", err.message);
+    }
+  }
+
+  let hasTurn = false;
   if (process.env.TURN_URLS) {
     const turnUrls = process.env.TURN_URLS.split(",")
       .map((u) => u.trim())
@@ -102,10 +119,11 @@ router.get("/call/ice-servers", authMiddleware, (req, res) => {
       if (process.env.TURN_USERNAME) turnEntry.username = process.env.TURN_USERNAME;
       if (process.env.TURN_CREDENTIAL) turnEntry.credential = process.env.TURN_CREDENTIAL;
       iceServers.push(turnEntry);
+      hasTurn = true;
     }
   }
 
-  res.json({ success: true, iceServers });
+  res.json({ success: true, iceServers, hasTurn });
 });
 var api_default = router;
 export {

@@ -131,22 +131,22 @@ const DEFAULT_ICE_SERVERS = [
   { urls: "stun:stun4.l.google.com:19302" }
 ];
 
-async function getIceServers() {
+async function getIceConfig() {
   try {
     const token = useAuthStore.getState().token;
-    if (!token) return DEFAULT_ICE_SERVERS;
+    if (!token) return { iceServers: DEFAULT_ICE_SERVERS, hasTurn: false };
     const res = await fetch("/api/call/ice-servers", {
       headers: { Authorization: `Bearer ${token}` }
     });
-    if (!res.ok) return DEFAULT_ICE_SERVERS;
+    if (!res.ok) return { iceServers: DEFAULT_ICE_SERVERS, hasTurn: false };
     const data = await res.json();
     if (data?.success && Array.isArray(data.iceServers) && data.iceServers.length > 0) {
-      return data.iceServers;
+      return { iceServers: data.iceServers, hasTurn: Boolean(data.hasTurn) };
     }
   } catch (err) {
     console.warn("Using default STUN servers (ICE config fetch skipped):", err?.message);
   }
-  return DEFAULT_ICE_SERVERS;
+  return { iceServers: DEFAULT_ICE_SERVERS, hasTurn: false };
 }
 
 /**
@@ -224,7 +224,7 @@ export const useCallStore = create((set, get) => {
     }
   };
 
-  const createPeerConnection = (iceServers, localStream, callType) => {
+  const createPeerConnection = (iceServers, hasTurn, localStream, callType) => {
     const pc = new RTCPeerConnection({ iceServers, iceCandidatePoolSize: 10 });
     peerConnectionObj = pc;
     remoteTracks = [];
@@ -242,9 +242,10 @@ export const useCallStore = create((set, get) => {
 
     const syncRemoteStream = () => {
       const activeTracks = remoteTracks.filter((t) => t.readyState !== "ended");
+      const hasLiveUnmutedVideo = activeTracks.some((t) => t.kind === "video" && !t.muted);
       set({
         remoteStream: activeTracks.length > 0 ? new MediaStream(activeTracks) : null,
-        connectionStatus: "Connected"
+        isRemoteVideoLive: hasLiveUnmutedVideo
       });
     };
 
@@ -253,14 +254,16 @@ export const useCallStore = create((set, get) => {
       if (track && !remoteTracks.some((t) => t.id === track.id)) {
         remoteTracks.push(track);
         track.addEventListener("unmute", syncRemoteStream);
+        track.addEventListener("mute", syncRemoteStream);
         track.addEventListener("ended", syncRemoteStream);
       }
       if (remoteTracks.length > 0) {
         syncRemoteStream();
       } else if (event.streams && event.streams[0]) {
+        const tracks = event.streams[0].getTracks();
         set({
-          remoteStream: new MediaStream(event.streams[0].getTracks()),
-          connectionStatus: "Connected"
+          remoteStream: new MediaStream(tracks),
+          isRemoteVideoLive: tracks.some((t) => t.kind === "video" && !t.muted)
         });
       }
     };
@@ -278,12 +281,15 @@ export const useCallStore = create((set, get) => {
       }
     };
 
-    pc.oniceconnectionstatechange = () => {
-      const state = pc.iceConnectionState;
-      if (state === "checking") {
-        set({ connectionStatus: "Connecting..." });
+    const handleConnectionState = () => {
+      const state = pc.iceConnectionState || pc.connectionState;
+      set({ iceState: state });
+
+      if (state === "checking" || state === "new") {
+        set({ connectionStatus: "Connecting P2P..." });
       } else if (state === "connected" || state === "completed") {
         set({ connectionStatus: "Connected", errorMessage: null });
+        syncRemoteStream();
       } else if (state === "disconnected") {
         set({ connectionStatus: "Reconnecting..." });
         try {
@@ -292,8 +298,20 @@ export const useCallStore = create((set, get) => {
       } else if (state === "failed") {
         set({
           connectionStatus: "Connection Failed",
-          errorMessage: "Unable to establish direct video link across mobile/network NAT. Configure a TURN server if calling over cellular data."
+          errorMessage: hasTurn
+            ? "Video connection failed across networks. Try switching networks or restarting the call."
+            : "Mobile cellular (4G/5G) NAT blocked direct P2P video. Connect both devices to Wi-Fi or configure a TURN server (METERED_API_KEY / TURN_URLS) in Render."
         });
+      }
+    };
+
+    pc.oniceconnectionstatechange = handleConnectionState;
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === "connected") {
+        set({ iceState: "connected", connectionStatus: "Connected", errorMessage: null });
+        syncRemoteStream();
+      } else if (pc.connectionState === "failed") {
+        handleConnectionState();
       }
     };
 
@@ -310,6 +328,9 @@ export const useCallStore = create((set, get) => {
     isMuted: false,
     isCameraOff: false,
     connectionStatus: "Idle", // "Connecting...", "Ringing...", "Connected", "Ended"
+    iceState: "new",
+    hasTurnServer: false,
+    isRemoteVideoLive: false,
     errorMessage: null,
     localStream: null,
     remoteStream: null,
@@ -404,19 +425,21 @@ export const useCallStore = create((set, get) => {
 
       try {
         const callType = get().callType;
-        const [stream, iceServers] = await Promise.all([
+        const [stream, iceConfig] = await Promise.all([
           acquireMediaStream(callType),
-          getIceServers()
+          getIceConfig()
         ]);
         const cameraUnavailable = callType === "video" && stream.getVideoTracks().length === 0;
         set({
           localStream: stream,
           isCameraOff: cameraUnavailable,
+          hasTurnServer: iceConfig.hasTurn,
+          iceState: "checking",
           errorMessage: cameraUnavailable ? "Camera unavailable — viewing caller video in receive-only mode." : null
         });
 
         // Initialize peer connection as the receiver (creates offer)
-        const pc = createPeerConnection(iceServers, stream, callType);
+        const pc = createPeerConnection(iceConfig.iceServers, iceConfig.hasTurn, stream, callType);
 
         // Create SDP Offer ensuring video reception is requested
         const offer = await pc.createOffer({
@@ -466,8 +489,9 @@ export const useCallStore = create((set, get) => {
       set({ connectionStatus: "Connecting..." });
 
       try {
-        const iceServers = await getIceServers();
-        const pc = createPeerConnection(iceServers, get().localStream, get().callType);
+        const iceConfig = await getIceConfig();
+        set({ hasTurnServer: iceConfig.hasTurn, iceState: "checking" });
+        const pc = createPeerConnection(iceConfig.iceServers, iceConfig.hasTurn, get().localStream, get().callType);
 
         if (signal.sdp) {
           await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
@@ -625,6 +649,9 @@ export const useCallStore = create((set, get) => {
         isMuted: false,
         isCameraOff: false,
         connectionStatus: "Idle",
+        iceState: "new",
+        hasTurnServer: false,
+        isRemoteVideoLive: false,
         errorMessage: null,
         localStream: null,
         remoteStream: null,
