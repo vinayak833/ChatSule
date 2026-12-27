@@ -63,13 +63,6 @@ export default function SettingsView() {
     lastSeenVisibility: "everyone",
     blockedUsers: []
   });
-  const [twoFactorActive, setTwoFactorActive] = useState(false);
-  const [twoFactorSecret, setTwoFactorSecret] = useState("");
-  const [qrCodeUrl, setQrCodeUrl] = useState("");
-  const [totpCode, setTotpCode] = useState("");
-  const [backupCodes, setBackupCodes] = useState([]);
-  const [backupCodesSaved, setBackupCodesSaved] = useState(false);
-  const [isEnabling2FA, setIsEnabling2FA] = useState(false);
 
   // Appearance Tab state
   const [themePref, setThemePref] = useState("light");
@@ -133,9 +126,6 @@ export default function SettingsView() {
         if (data.success) setAutoDownload(data.autoDownloadMedia);
       });
 
-    if (user) {
-      setTwoFactorActive(!!user.twoFactorEnabled);
-    }
     if (typeof window !== "undefined" && "Notification" in window) {
       setPushPermission(Notification.permission);
     }
@@ -349,65 +339,6 @@ export default function SettingsView() {
     }
   };
 
-  const handleStartEnable2FA = async () => {
-    setIsEnabling2FA(true);
-    try {
-      const res = await fetch("/api/settings/2fa/enable", {
-        method: "POST",
-        headers: getAuthHeader()
-      });
-      const data = await res.json();
-      if (data.success) {
-        setTwoFactorSecret(data.secret);
-        setQrCodeUrl(data.qrCodeUrl);
-      }
-    } catch {
-      showToast("Failed to load 2FA configuration", "error");
-    } finally {
-      setIsEnabling2FA(false);
-    }
-  };
-
-  const handleVerify2FA = async (e) => {
-    e.preventDefault();
-    try {
-      const res = await fetch("/api/settings/2fa/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...getAuthHeader() },
-        body: JSON.stringify({ code: totpCode, secret: twoFactorSecret })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.message || "Failed verification");
-      setBackupCodes(data.backupCodes);
-      setTwoFactorActive(true);
-      showToast("Two-Factor Authentication activated!");
-    } catch (err) {
-      showToast(err.message, "error");
-    }
-  };
-
-  const handleDisable2FA = async () => {
-    if (!confirm("Are you sure you want to disable Two-Factor Authentication? Your account will be less secure.")) return;
-    try {
-      const res = await fetch("/api/settings/2fa/disable", {
-        method: "POST",
-        headers: getAuthHeader()
-      });
-      const data = await res.json();
-      if (data.success) {
-        setTwoFactorActive(false);
-        setTwoFactorSecret("");
-        setQrCodeUrl("");
-        setTotpCode("");
-        setBackupCodes([]);
-        setBackupCodesSaved(false);
-        showToast("Two-Factor Authentication disabled.");
-      }
-    } catch {
-      showToast("Failed to disable 2FA", "error");
-    }
-  };
-
   const handleToggleTheme = (theme) => {
     setThemePref(theme);
     useUIStore.getState().setThemePref(theme);
@@ -559,7 +490,7 @@ export default function SettingsView() {
             {[
               { id: "profile", label: "User Profile", icon: UserIcon, desc: "Avatars, emails & passwords" },
               { id: "notifications", label: "Notifications", icon: Bell, desc: "Mutes, sounds & rules" },
-              { id: "privacy", label: "Privacy & Security", icon: Shield, desc: "2FA & blocked users" },
+              { id: "privacy", label: "Privacy & Security", icon: Shield, desc: "Read receipts & blocked users" },
               { id: "appearance", label: "Appearance", icon: Palette, desc: "Themes, sizes & accents" },
               { id: "data", label: "Data & Storage", icon: HardDrive, desc: "Exports, downloads & clearing" }
             ].map((tab) => {
@@ -674,24 +605,10 @@ export default function SettingsView() {
 
             {activeTab === "privacy" && (
               <PrivacyTab
-                user={user}
                 privacyPrefs={privacyPrefs}
                 handleTogglePrivacyPref={handleTogglePrivacyPref}
                 handleChangeLastSeen={handleChangeLastSeen}
-                twoFactorActive={twoFactorActive}
-                qrCodeUrl={qrCodeUrl}
-                twoFactorSecret={twoFactorSecret}
-                totpCode={totpCode}
-                setTotpCode={setTotpCode}
-                backupCodes={backupCodes}
-                backupCodesSaved={backupCodesSaved}
-                setBackupCodesSaved={setBackupCodesSaved}
-                isEnabling2FA={isEnabling2FA}
-                handleStartEnable2FA={handleStartEnable2FA}
-                handleVerify2FA={handleVerify2FA}
-                handleDisable2FA={handleDisable2FA}
                 handleUnblockUser={handleUnblockUser}
-                showToast={showToast}
               />
             )}
 

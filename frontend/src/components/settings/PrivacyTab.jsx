@@ -1,35 +1,17 @@
 import React from "react";
-import {
-  Shield,
-  Check,
-  UserMinus
-} from "lucide-react";
+import { UserMinus } from "lucide-react";
 
 export default function PrivacyTab({
-  user,
   privacyPrefs,
   handleTogglePrivacyPref,
   handleChangeLastSeen,
-  twoFactorActive,
-  qrCodeUrl,
-  twoFactorSecret,
-  totpCode,
-  setTotpCode,
-  backupCodes,
-  backupCodesSaved,
-  setBackupCodesSaved,
-  isEnabling2FA,
-  handleStartEnable2FA,
-  handleVerify2FA,
-  handleDisable2FA,
-  handleUnblockUser,
-  showToast
+  handleUnblockUser
 }) {
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight">Privacy & Security</h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">Protect account boundaries with 2FA & bidirectional block constraints</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Manage read receipts, last seen visibility & blocked users</p>
       </div>
 
       {/* Block 1: Read receipts and seen status */}
@@ -65,116 +47,7 @@ export default function PrivacyTab({
         </div>
       </div>
 
-      {/* Block 2: Two-Factor (TOTP) Setup */}
-      <div className="glass-surface border border-white/40 dark:border-white/10 rounded-3xl p-6 shadow-xl backdrop-blur-xl space-y-4">
-        <div className="flex items-start gap-3">
-          <Shield className="h-5 w-5 text-indigo-500 mt-0.5" />
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">Two-Factor Authentication (TOTP)</h3>
-            <p className="text-[11px] text-slate-400 dark:text-slate-500 leading-tight">Increase account safety by requiring a temporary authenticator token on sign-ins</p>
-          </div>
-        </div>
-
-        {twoFactorActive ? (
-          <div className="space-y-4 pt-1">
-            <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 backdrop-blur-md flex items-center gap-3">
-              <Check className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-              <div>
-                <div className="text-xs font-bold text-emerald-800 dark:text-emerald-400">Two-Factor Authentication is Active</div>
-                <p className="text-[10px] text-emerald-600/80 dark:text-emerald-500 leading-none">Your identity is shielded. Backup codes can restore lost keys.</p>
-              </div>
-            </div>
-
-            {backupCodes.length > 0 && (
-              <div className="p-4 rounded-2xl glass-surface border border-white/30 dark:border-white/10 space-y-3">
-                <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center justify-between">
-                  <span>🔑 Your 8-Digit Backup Codes (Store Safely!)</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(backupCodes.join("\n"));
-                      showToast("Copied backup codes to clipboard");
-                    }}
-                    className="text-[10px] glass-surface hover:bg-white/60 dark:hover:bg-slate-700/60 px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-200 font-bold cursor-pointer btn-spring"
-                  >
-                    Copy All
-                  </button>
-                </div>
-                <div className="grid grid-cols-2 gap-2 font-mono text-xs text-center">
-                  {backupCodes.map((code, idx) => (
-                    <div key={idx} className="p-2 rounded-xl glass-surface border border-white/20 text-slate-800 dark:text-slate-200 select-all font-bold">
-                      {code}
-                    </div>
-                  ))}
-                </div>
-                <label className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400 select-none pt-1">
-                  <input
-                    type="checkbox"
-                    checked={backupCodesSaved}
-                    onChange={(e) => setBackupCodesSaved(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500"
-                  />
-                  <span>I have stored these backup codes in a secure credential vault</span>
-                </label>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={handleDisable2FA}
-              className="py-2.5 px-4 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold rounded-xl transition cursor-pointer btn-spring"
-            >
-              Disable Two-Factor Authentication
-            </button>
-          </div>
-        ) : qrCodeUrl ? (
-          <div className="space-y-4 pt-2">
-            <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl glass-surface border border-white/30 dark:border-white/10">
-              <img src={qrCodeUrl} alt="2FA QR Code" className="h-32 w-32 rounded-xl border border-white/30 dark:border-white/10 shadow-sm" />
-              <div className="text-xs space-y-1.5 flex-1">
-                <div className="font-bold text-slate-800 dark:text-slate-200">Scan via Authenticator App</div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Scan this QR code using Google Authenticator, Authy, or 1Password. Alternatively, enter secret key manually:
-                </p>
-                <code className="block p-1.5 rounded-lg bg-black/5 dark:bg-white/5 font-mono text-[10px] text-indigo-600 dark:text-indigo-400 select-all font-bold break-all">
-                  {twoFactorSecret}
-                </code>
-              </div>
-            </div>
-
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={totpCode}
-                onChange={(e) => setTotpCode(e.target.value)}
-                placeholder="6-digit auth code"
-                maxLength={6}
-                className="w-40 text-center font-mono text-sm px-3.5 py-2.5 rounded-xl glass-input outline-none font-bold"
-              />
-              <button
-                type="button"
-                onClick={handleVerify2FA}
-                disabled={totpCode.length !== 6 || isEnabling2FA}
-                className="px-4 py-2.5 btn-cobalt btn-spring text-white text-xs font-bold rounded-xl transition disabled:opacity-50 cursor-pointer shadow-md shadow-indigo-500/20"
-              >
-                {isEnabling2FA ? "Activating..." : "Verify & Enable 2FA"}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={handleStartEnable2FA}
-              className="py-2.5 px-4 btn-cobalt btn-spring text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-md shadow-indigo-500/20"
-            >
-              Start Two-Factor Configuration
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Block 3: Blocked Users List */}
+      {/* Block 2: Blocked Users List */}
       <div className="glass-surface border border-white/40 dark:border-white/10 rounded-3xl p-6 shadow-xl backdrop-blur-xl space-y-4">
         <div className="flex items-start gap-3">
           <UserMinus className="h-5 w-5 text-indigo-500 mt-0.5" />
