@@ -60,6 +60,7 @@ export default function Sidebar() {
   const [activeTab, setActiveTab] = useState("chats");
   const [savedContactIds, setSavedContactIds] = useState([]);
   const [allWorkspaceUsers, setAllWorkspaceUsers] = useState([]);
+  const [hasLoadedWorkspaceUsers, setHasLoadedWorkspaceUsers] = useState(false);
   const [isContactsLoading, setIsContactsLoading] = useState(false);
   const [quickAddEmail, setQuickAddEmail] = useState("");
   const [quickAddError, setQuickAddError] = useState("");
@@ -72,17 +73,32 @@ export default function Sidebar() {
       const saved = localStorage.getItem(key);
       if (saved) {
         try {
-          setSavedContactIds(JSON.parse(saved));
+          const parsed = JSON.parse(saved);
+          setSavedContactIds(Array.isArray(parsed) ? parsed : []);
         } catch (e) {
           console.error("Failed to parse contacts", e);
+          setSavedContactIds([]);
         }
       } else {
-        const defaults = ["usr-2", "usr-3", "usr-4"];
+        const defaults = user.id.startsWith("usr-")
+          ? ["usr-2", "usr-3", "usr-4"].filter((id) => id !== user.id)
+          : [];
         setSavedContactIds(defaults);
         localStorage.setItem(key, JSON.stringify(defaults));
       }
     }
   }, [user?.id]);
+
+  // Prune stale or non-existent contact IDs (e.g. old demo IDs) once workspace users load
+  useEffect(() => {
+    if (!user?.id || !hasLoadedWorkspaceUsers) return;
+    const validIds = new Set(allWorkspaceUsers.map((u) => u.id));
+    const cleaned = savedContactIds.filter((id) => id !== user.id && validIds.has(id));
+    if (cleaned.length !== savedContactIds.length) {
+      setSavedContactIds(cleaned);
+      localStorage.setItem(`contacts_${user.id}`, JSON.stringify(cleaned));
+    }
+  }, [user?.id, hasLoadedWorkspaceUsers, allWorkspaceUsers, savedContactIds]);
 
   // Automatically add accepted direct chat participants to contacts list
   useEffect(() => {
@@ -119,6 +135,7 @@ export default function Sidebar() {
       const data = await res.json();
       if (res.ok && data.success) {
         setAllWorkspaceUsers(data.users);
+        setHasLoadedWorkspaceUsers(true);
       }
     } catch (err) {
       console.error("Failed to load users for contacts list:", err);
@@ -126,6 +143,10 @@ export default function Sidebar() {
       setIsContactsLoading(false);
     }
   };
+
+  const savedContacts = allWorkspaceUsers.filter(
+    (u) => u.id !== user?.id && savedContactIds.includes(u.id)
+  );
   useEffect(() => {
     if (user?.id) {
       fetchAllWorkspaceUsers();
@@ -374,8 +395,8 @@ export default function Sidebar() {
         >
           <Users className="h-3.5 w-3.5" />
           Contacts
-          {savedContactIds.length > 0 && <span className="ml-1 px-1.5 py-0.5 text-[9px] bg-indigo-600 text-white rounded-full font-semibold">
-              {savedContactIds.length}
+          {savedContacts.length > 0 && <span className="ml-1 px-1.5 py-0.5 text-[9px] bg-indigo-600 text-white rounded-full font-semibold">
+              {savedContacts.length}
             </span>}
         </button>
       </div>
@@ -575,30 +596,30 @@ export default function Sidebar() {
   }
               <div>
                 <div className="px-1 text-[10px] font-bold text-slate-400 tracking-widest uppercase mb-1.5 flex items-center justify-between">
-                  <span>My Contacts ({savedContactIds.length})</span>
+                  <span>My Contacts ({savedContacts.length})</span>
                 </div>
-                {savedContactIds.length === 0 ? <p className="text-[11px] text-slate-400 italic py-2 px-1 text-center bg-slate-50 rounded-xl border border-slate-100 border-dashed">
+                {savedContacts.length === 0 ? <p className="text-[11px] text-slate-400 dark:text-slate-500 italic py-2 px-1 text-center bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-slate-100 dark:border-slate-800 border-dashed">
                     No contacts saved yet.
                   </p> : <div className="space-y-1 font-sans">
-                    {allWorkspaceUsers.filter((u) => savedContactIds.includes(u.id)).map((u) => {
+                    {savedContacts.map((u) => {
     const isOnline = onlineUsers.includes(u.id);
     return <div
       key={u.id}
-      className="p-2 flex items-center justify-between rounded-xl hover:bg-slate-50 border border-transparent transition"
+      className="p-2 flex items-center justify-between rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 border border-transparent transition"
     >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div className="relative shrink-0">
                                 <img
                                   src={u.avatar || getAnimalAvatar(u.name)}
                                   alt={u.name}
-      className="h-8 w-8 rounded-full object-cover border border-slate-200 bg-slate-100"
+      className="h-8 w-8 rounded-full object-cover border border-slate-200 dark:border-slate-700 bg-slate-100"
       referrerPolicy="no-referrer"
     />
-                                <div className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white ${isOnline ? "bg-emerald-500" : "bg-slate-300"}`} />
+                                <div className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white dark:border-slate-900 ${isOnline ? "bg-emerald-500" : "bg-slate-300"}`} />
                               </div>
                               <div className="min-w-0">
-                                <p className="text-xs font-bold text-slate-800 truncate">{u.name}</p>
-                                <p className="text-[10px] text-slate-500 truncate">{u.email}</p>
+                                <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{u.name}</p>
+                                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{u.email}</p>
                               </div>
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
