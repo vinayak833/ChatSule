@@ -32,6 +32,7 @@ global.fetch = vi.fn().mockResolvedValue({
 const { useAuthStore } = await import("../src/store/authStore.js");
 const { useChatStore } = await import("../src/store/chatStore.js");
 const { useUIStore } = await import("../src/store/uiStore.js");
+const { useCallStore } = await import("../src/store/callStore.js");
 
 describe("Frontend Zustand Store Unit Tests", () => {
   beforeEach(() => {
@@ -158,6 +159,49 @@ describe("Frontend Zustand Store Unit Tests", () => {
 
       useUIStore.getState().togglePinConversation("conv-1");
       expect(useUIStore.getState().pinnedConversationIds).not.toContain("conv-1");
+    });
+  });
+
+  describe("useCallStore", () => {
+    it("should queue early ICE candidates before peerConnection exists and flush on incoming answer", async () => {
+      const addedCandidates = [];
+      const mockTracks = [{ kind: "audio", id: "aud-1", readyState: "live", stop: vi.fn() }, { kind: "video", id: "vid-1", readyState: "live", stop: vi.fn() }];
+      const createdPc = {
+        remoteDescription: null,
+        localDescription: { type: "answer", sdp: "mock-answer" },
+        addTrack: vi.fn(),
+        addTransceiver: vi.fn(),
+        setRemoteDescription: vi.fn(async (desc) => {
+          createdPc.remoteDescription = desc;
+        }),
+        createAnswer: vi.fn(async () => ({ type: "answer", sdp: "mock-answer" })),
+        setLocalDescription: vi.fn(async () => {}),
+        addIceCandidate: vi.fn(async (cand) => {
+          addedCandidates.push(cand);
+        }),
+        close: vi.fn()
+      };
+
+      global.RTCPeerConnection = vi.fn(function () { return createdPc; });
+      global.RTCSessionDescription = vi.fn(function (d) { return d; });
+      global.RTCIceCandidate = vi.fn(function (c) { return c; });
+
+      useCallStore.setState({
+        callState: "ringing_outgoing",
+        callType: "video",
+        activeConversationId: "conv-1",
+        targetUserId: "usr-2",
+        localStream: { getTracks: () => mockTracks, getVideoTracks: () => [mockTracks[1]] }
+      });
+
+      await useCallStore.getState().handleSignal({ candidate: { candidate: "candidate:early-1" } });
+      expect(addedCandidates).toHaveLength(0);
+
+      await useCallStore.getState().handleIncomingAnswer({ sdp: { type: "offer", sdp: "mock-offer" } });
+      expect(addedCandidates).toHaveLength(1);
+      expect(addedCandidates[0]).toEqual({ candidate: "candidate:early-1" });
+
+      useCallStore.getState().resetCallState();
     });
   });
 });

@@ -40,8 +40,12 @@ export default function CallOverlay() {
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isAutoplayMuted, setIsAutoplayMuted] = useState(false);
 
   const activePeer = callState === "ringing_incoming" ? caller : receiver;
+  const hasRemoteVideo = Boolean(
+    remoteStream && remoteStream.getVideoTracks().some((track) => track.readyState !== "ended")
+  );
 
   // Format call duration: HH:MM:SS or MM:SS
   const formatDuration = (seconds) => {
@@ -58,6 +62,25 @@ export default function CallOverlay() {
     return `${minStr}:${secStr}`;
   };
 
+  const playRemoteMedia = async (videoEl) => {
+    if (!videoEl) return;
+    try {
+      videoEl.muted = false;
+      await videoEl.play();
+      setIsAutoplayMuted(false);
+    } catch (err) {
+      // Mobile browsers often block unmuted autoplay; start muted so video renders immediately
+      console.warn("Remote autoplay blocked unmuted, retrying muted:", err?.message);
+      try {
+        videoEl.muted = true;
+        await videoEl.play();
+        setIsAutoplayMuted(true);
+      } catch (mutedErr) {
+        console.warn("Remote muted playback also blocked:", mutedErr?.message);
+      }
+    }
+  };
+
   // Bind local stream
   useEffect(() => {
     if (localVideoRef.current && localStream) {
@@ -70,7 +93,9 @@ export default function CallOverlay() {
   useEffect(() => {
     if (remoteVideoRef.current && remoteStream) {
       remoteVideoRef.current.srcObject = remoteStream;
-      remoteVideoRef.current.play?.().catch((err) => console.log("Remote video autoplay caught:", err));
+      playRemoteMedia(remoteVideoRef.current);
+    } else if (!remoteStream) {
+      setIsAutoplayMuted(false);
     }
   }, [remoteStream, callState]);
 
@@ -161,10 +186,22 @@ export default function CallOverlay() {
                   ref={remoteVideoRef}
                   autoPlay
                   playsInline
+                  onLoadedMetadata={(e) => playRemoteMedia(e.currentTarget)}
                   className={`w-full h-full ${isFullscreen ? "object-contain" : "object-cover"} transition-all duration-300`}
                 />
 
-                {!remoteStream && (
+                {isAutoplayMuted && (
+                  <button
+                    type="button"
+                    onClick={() => playRemoteMedia(remoteVideoRef.current)}
+                    className="absolute top-4 left-4 flex items-center gap-2 bg-amber-500/90 hover:bg-amber-500 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg cursor-pointer z-30 btn-spring"
+                  >
+                    <Volume2 className="h-4 w-4" />
+                    <span>Tap to Unmute Audio</span>
+                  </button>
+                )}
+
+                {!hasRemoteVideo && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-xs z-10 space-y-4 select-none">
                     <div className="relative">
                       <div className="absolute -inset-4 rounded-full bg-indigo-500/20 animate-ping" />
@@ -253,11 +290,23 @@ export default function CallOverlay() {
                   </div>
                 </div>
 
+                {isAutoplayMuted && (
+                  <button
+                    type="button"
+                    onClick={() => playRemoteMedia(remoteVideoRef.current)}
+                    className="flex items-center gap-2 bg-amber-500/90 hover:bg-amber-500 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg cursor-pointer btn-spring"
+                  >
+                    <Volume2 className="h-4 w-4" />
+                    <span>Tap to Unmute Audio</span>
+                  </button>
+                )}
+
                 {/* Hidden Audio element to bind stream for voice mode */}
                 <video
                   ref={remoteVideoRef}
                   autoPlay
                   playsInline
+                  onLoadedMetadata={(e) => playRemoteMedia(e.currentTarget)}
                   className="hidden"
                 />
                 <video

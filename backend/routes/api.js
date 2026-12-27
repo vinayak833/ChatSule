@@ -84,6 +84,29 @@ router.post("/messages/:conversationId/read", authMiddleware, markMessagesAsRead
 router.get("/notifications", authMiddleware, getNotifications);
 router.post("/notifications/read", authMiddleware, markNotificationsAsRead);
 router.post("/upload", authMiddleware, upload.single("file"), uploadFile);
+router.get("/call/ice-servers", authMiddleware, (req, res) => {
+  const iceServers = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun2.l.google.com:19302" },
+    { urls: "stun:stun3.l.google.com:19302" },
+    { urls: "stun:stun4.l.google.com:19302" }
+  ];
+
+  if (process.env.TURN_URLS) {
+    const turnUrls = process.env.TURN_URLS.split(",")
+      .map((u) => u.trim())
+      .filter(Boolean);
+    if (turnUrls.length > 0) {
+      const turnEntry = { urls: turnUrls };
+      if (process.env.TURN_USERNAME) turnEntry.username = process.env.TURN_USERNAME;
+      if (process.env.TURN_CREDENTIAL) turnEntry.credential = process.env.TURN_CREDENTIAL;
+      iceServers.push(turnEntry);
+    }
+  }
+
+  res.json({ success: true, iceServers });
+});
 var api_default = router;
 export {
   api_default as default

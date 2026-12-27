@@ -123,13 +123,69 @@ const stopOutgoingRingtone = () => {
   }
 };
 
-const iceServers = [
+const DEFAULT_ICE_SERVERS = [
   { urls: "stun:stun.l.google.com:19302" },
   { urls: "stun:stun1.l.google.com:19302" },
   { urls: "stun:stun2.l.google.com:19302" },
   { urls: "stun:stun3.l.google.com:19302" },
   { urls: "stun:stun4.l.google.com:19302" }
 ];
+
+async function getIceServers() {
+  try {
+    const token = useAuthStore.getState().token;
+    if (!token) return DEFAULT_ICE_SERVERS;
+    const res = await fetch("/api/call/ice-servers", {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) return DEFAULT_ICE_SERVERS;
+    const data = await res.json();
+    if (data?.success && Array.isArray(data.iceServers) && data.iceServers.length > 0) {
+      return data.iceServers;
+    }
+  } catch (err) {
+    console.warn("Using default STUN servers (ICE config fetch skipped):", err?.message);
+  }
+  return DEFAULT_ICE_SERVERS;
+}
+
+/**
+ * Acquire local audio/video tracks with progressive fallbacks for mobile & webcam quirks.
+ */
+async function acquireMediaStream(type) {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw new Error("Camera/Microphone requires a secure HTTPS connection.");
+  }
+
+  if (type !== "video") {
+    return navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  }
+
+  const videoAttempts = [
+    { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+    { facingMode: "user" },
+    true
+  ];
+
+  let lastErr = null;
+  for (const videoConstraint of videoAttempts) {
+    try {
+      return await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: videoConstraint
+      });
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+
+  // Allow receiver/caller without camera to still join with audio and receive peer video
+  try {
+    return await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  } catch {
+    throw lastErr || new Error("Microphone or Camera access is blocked.");
+  }
+}
 
 let callDurationInterval = null;
 
@@ -153,6 +209,96 @@ const stopDurationTimer = () => {
 export const useCallStore = create((set, get) => {
   let peerConnectionObj = null;
   let pendingCandidates = [];
+  let remoteTracks = [];
+
+  const flushPendingCandidates = async (pc) => {
+    if (pendingCandidates.length === 0) return;
+    const queued = [...pendingCandidates];
+    pendingCandidates = [];
+    for (const cand of queued) {
+      try {
+        await pc.addIceCandidate(new RTCIceCandidate(cand));
+      } catch (e) {
+        console.warn("Error adding queued ICE candidate:", e);
+      }
+    }
+  };
+
+  const createPeerConnection = (iceServers, localStream, callType) => {
+    const pc = new RTCPeerConnection({ iceServers, iceCandidatePoolSize: 10 });
+    peerConnectionObj = pc;
+    remoteTracks = [];
+
+    if (localStream) {
+      localStream.getTracks().forEach((track) => {
+        pc.addTrack(track, localStream);
+      });
+    }
+
+    // Ensure m=video is always negotiated even if local side fell back to audio-only
+    if (callType === "video" && (!localStream || localStream.getVideoTracks().length === 0)) {
+      pc.addTransceiver("video", { direction: "recvonly" });
+    }
+
+    const syncRemoteStream = () => {
+      const activeTracks = remoteTracks.filter((t) => t.readyState !== "ended");
+      set({
+        remoteStream: activeTracks.length > 0 ? new MediaStream(activeTracks) : null,
+        connectionStatus: "Connected"
+      });
+    };
+
+    pc.ontrack = (event) => {
+      const track = event.track;
+      if (track && !remoteTracks.some((t) => t.id === track.id)) {
+        remoteTracks.push(track);
+        track.addEventListener("unmute", syncRemoteStream);
+        track.addEventListener("ended", syncRemoteStream);
+      }
+      if (remoteTracks.length > 0) {
+        syncRemoteStream();
+      } else if (event.streams && event.streams[0]) {
+        set({
+          remoteStream: new MediaStream(event.streams[0].getTracks()),
+          connectionStatus: "Connected"
+        });
+      }
+    };
+
+    pc.onicecandidate = (event) => {
+      if (event.candidate) {
+        const socket = useSocketStore.getState().socket;
+        if (socket) {
+          socket.emit("call:signal", {
+            conversationId: get().activeConversationId,
+            targetUserId: get().targetUserId,
+            signal: { candidate: event.candidate }
+          });
+        }
+      }
+    };
+
+    pc.oniceconnectionstatechange = () => {
+      const state = pc.iceConnectionState;
+      if (state === "checking") {
+        set({ connectionStatus: "Connecting..." });
+      } else if (state === "connected" || state === "completed") {
+        set({ connectionStatus: "Connected", errorMessage: null });
+      } else if (state === "disconnected") {
+        set({ connectionStatus: "Reconnecting..." });
+        try {
+          pc.restartIce?.();
+        } catch {}
+      } else if (state === "failed") {
+        set({
+          connectionStatus: "Connection Failed",
+          errorMessage: "Unable to establish direct video link across mobile/network NAT. Configure a TURN server if calling over cellular data."
+        });
+      }
+    };
+
+    return pc;
+  };
 
   return {
     callState: "idle", // 'idle' | 'ringing_incoming' | 'ringing_outgoing' | 'connected' | 'ended'
@@ -191,11 +337,14 @@ export const useCallStore = create((set, get) => {
       startOutgoingRingtone();
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: true,
-          video: type === "video" ? { facingMode: "user" } : false
+        const stream = await acquireMediaStream(type);
+        const cameraUnavailable = type === "video" && stream.getVideoTracks().length === 0;
+        set({
+          localStream: stream,
+          isCameraOff: cameraUnavailable,
+          connectionStatus: "Ringing...",
+          errorMessage: cameraUnavailable ? "Camera unavailable — sharing audio only." : null
         });
-        set({ localStream: stream, connectionStatus: "Ringing..." });
 
         const socket = useSocketStore.getState().socket;
         const isConnected = useSocketStore.getState().isConnected;
@@ -210,7 +359,9 @@ export const useCallStore = create((set, get) => {
       } catch (err) {
         console.error("Failed to get local media stream:", err);
         set({
-          errorMessage: "Microphone or Camera access is blocked. Please enable permissions to place calls.",
+          errorMessage: err?.message?.includes("HTTPS")
+            ? err.message
+            : "Microphone or Camera access is blocked. Please enable permissions to place calls.",
           connectionStatus: "Failed"
         });
         stopOutgoingRingtone();
@@ -252,44 +403,26 @@ export const useCallStore = create((set, get) => {
       set({ connectionStatus: "Connecting..." });
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: true,
-          video: get().callType === "video" ? { facingMode: "user" } : false
-        });
-        set({ localStream: stream });
-
-        // Initialize peer connection as the receiver (answers call)
-        const pc = new RTCPeerConnection({ iceServers });
-        peerConnectionObj = pc;
-
-        // Add local tracks
-        stream.getTracks().forEach((track) => {
-          pc.addTrack(track, stream);
+        const callType = get().callType;
+        const [stream, iceServers] = await Promise.all([
+          acquireMediaStream(callType),
+          getIceServers()
+        ]);
+        const cameraUnavailable = callType === "video" && stream.getVideoTracks().length === 0;
+        set({
+          localStream: stream,
+          isCameraOff: cameraUnavailable,
+          errorMessage: cameraUnavailable ? "Camera unavailable — viewing caller video in receive-only mode." : null
         });
 
-        // Set up track handler
-        pc.ontrack = (event) => {
-          if (event.streams && event.streams[0]) {
-            set({ remoteStream: event.streams[0], connectionStatus: "Connected" });
-          }
-        };
+        // Initialize peer connection as the receiver (creates offer)
+        const pc = createPeerConnection(iceServers, stream, callType);
 
-        // Set up ICE candidate handler
-        pc.onicecandidate = (event) => {
-          if (event.candidate) {
-            const socket = useSocketStore.getState().socket;
-            if (socket) {
-              socket.emit("call:signal", {
-                conversationId: get().activeConversationId,
-                targetUserId: get().targetUserId,
-                signal: { candidate: event.candidate }
-              });
-            }
-          }
-        };
-
-        // Create SDP Offer
-        const offer = await pc.createOffer();
+        // Create SDP Offer ensuring video reception is requested
+        const offer = await pc.createOffer({
+          offerToReceiveAudio: true,
+          offerToReceiveVideo: callType === "video"
+        });
         await pc.setLocalDescription(offer);
 
         // Emit accepted event with offer
@@ -307,7 +440,9 @@ export const useCallStore = create((set, get) => {
       } catch (err) {
         console.error("Error accepting call:", err);
         set({
-          errorMessage: "Failed to connect to media sources.",
+          errorMessage: err?.message?.includes("HTTPS")
+            ? err.message
+            : "Failed to connect to media sources.",
           connectionStatus: "Failed"
         });
         setTimeout(() => get().endCall(true), 4000);
@@ -331,59 +466,16 @@ export const useCallStore = create((set, get) => {
       set({ connectionStatus: "Connecting..." });
 
       try {
-        // Create PeerConnection on the initiator side
-        const pc = new RTCPeerConnection({ iceServers });
-        peerConnectionObj = pc;
+        const iceServers = await getIceServers();
+        const pc = createPeerConnection(iceServers, get().localStream, get().callType);
 
-        // Add local tracks
-        const localStream = get().localStream;
-        if (localStream) {
-          localStream.getTracks().forEach((track) => {
-            pc.addTrack(track, localStream);
-          });
-        }
-
-        // Set up track handler
-        pc.ontrack = (event) => {
-          if (event.streams && event.streams[0]) {
-            set({ remoteStream: event.streams[0], connectionStatus: "Connected" });
-          }
-        };
-
-        // Set up ICE candidate handler
-        pc.onicecandidate = (event) => {
-          if (event.candidate) {
-            const socket = useSocketStore.getState().socket;
-            if (socket) {
-              socket.emit("call:signal", {
-                conversationId: get().activeConversationId,
-                targetUserId: get().targetUserId,
-                signal: { candidate: event.candidate }
-              });
-            }
-          }
-        };
-
-        // Set remote description from the answers SDP
         if (signal.sdp) {
           await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+          await flushPendingCandidates(pc);
 
-          if (pendingCandidates.length > 0) {
-            for (const cand of pendingCandidates) {
-              try {
-                await pc.addIceCandidate(new RTCIceCandidate(cand));
-              } catch (e) {
-                console.warn("Error adding queued ICE candidate:", e);
-              }
-            }
-            pendingCandidates = [];
-          }
-
-          // Create answer
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
 
-          // Send answer back
           const socket = useSocketStore.getState().socket;
           if (socket) {
             socket.emit("call:signal", {
@@ -405,25 +497,17 @@ export const useCallStore = create((set, get) => {
 
     handleSignal: async (signal) => {
       const pc = peerConnectionObj;
-      if (!pc) return;
 
       try {
         if (signal.sdp) {
+          if (!pc) return;
           await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
-          if (pendingCandidates.length > 0) {
-            for (const cand of pendingCandidates) {
-              try {
-                await pc.addIceCandidate(new RTCIceCandidate(cand));
-              } catch (e) {
-                console.warn("Error adding queued ICE candidate:", e);
-              }
-            }
-            pendingCandidates = [];
-          }
+          await flushPendingCandidates(pc);
         } else if (signal.candidate) {
-          if (pc.remoteDescription && pc.remoteDescription.type) {
+          if (pc && pc.remoteDescription && pc.remoteDescription.type) {
             await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
           } else {
+            // Queue candidates that arrive before peerConnectionObj or remoteDescription is ready
             pendingCandidates.push(signal.candidate);
           }
         }
@@ -529,6 +613,7 @@ export const useCallStore = create((set, get) => {
         peerConnectionObj = null;
       }
       pendingCandidates = [];
+      remoteTracks = [];
 
       set({
         callState: "idle",

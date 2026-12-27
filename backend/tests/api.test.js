@@ -131,4 +131,15 @@ describe("API Integration Endpoints Tests", () => {
     expect(Array.isArray(res.body.messages)).toBe(true);
     expect(res.body.messages.some((m) => m.content === "Hello integration test!")).toBe(true);
   });
+
+  it("GET /api/call/ice-servers should return STUN/ICE server configuration for authenticated users", async () => {
+    const res = await request(app)
+      .get("/api/call/ice-servers")
+      .set("Authorization", `Bearer ${testUserToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(Array.isArray(res.body.iceServers)).toBe(true);
+    expect(res.body.iceServers.length).toBeGreaterThan(0);
+  });
 });
