@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 class TwoFactorService {
   static generateSecret(email) {
     const secret = speakeasy.generateSecret({
-      name: `Real-time Chat (${email})`
+      name: `chatsule (${email})`
     });
     return {
       base32: secret.base32,

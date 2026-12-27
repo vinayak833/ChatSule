@@ -59,15 +59,15 @@ class DbService {
       hash |= 0;
     }
     const index = Math.abs(hash) % animals.length;
-    return `https://images.avataranimals.com/animals/transparent/${animals[index]}.webp`;
+    return `/avatars/${animals[index]}.webp`;
   }
   static async seedMongoData() {
     try {
       const demoUsers = [
-        { name: "Ada Lovelace", email: "ada@example.com", avatar: "https://images.avataranimals.com/animals/transparent/fox.webp" },
-        { name: "Alan Turing", email: "alan@example.com", avatar: "https://images.avataranimals.com/animals/transparent/tiger.webp" },
-        { name: "Grace Hopper", email: "grace@example.com", avatar: "https://images.avataranimals.com/animals/transparent/panda.webp" },
-        { name: "Alex Morgan", email: "alex@example.com", avatar: "https://images.avataranimals.com/animals/transparent/koala.webp" }
+        { name: "Ada Lovelace", email: "ada@example.com", avatar: "/avatars/fox.webp" },
+        { name: "Alan Turing", email: "alan@example.com", avatar: "/avatars/tiger.webp" },
+        { name: "Grace Hopper", email: "grace@example.com", avatar: "/avatars/panda.webp" },
+        { name: "Alex Morgan", email: "alex@example.com", avatar: "/avatars/koala.webp" }
       ];
       for (const du of demoUsers) {
         const existing = await DBUser.findOne({ email: du.email });
@@ -95,10 +95,10 @@ class DbService {
     if (this.memUsers.length > 0) return;
     const defaultPasswordHash = bcrypt.hashSync("password123", 10);
     const defaultUsers = [
-      { id: "usr-1", name: "Ada Lovelace", email: "ada@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.avataranimals.com/animals/transparent/fox.webp", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() },
-      { id: "usr-2", name: "Alan Turing", email: "alan@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.avataranimals.com/animals/transparent/tiger.webp", status: "offline", lastSeen: new Date(Date.now() - 36e5).toISOString() },
-      { id: "usr-3", name: "Grace Hopper", email: "grace@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.avataranimals.com/animals/transparent/panda.webp", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() },
-      { id: "usr-4", name: "Alex Morgan", email: "alex@example.com", passwordHash: defaultPasswordHash, avatar: "https://images.avataranimals.com/animals/transparent/koala.webp", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() }
+      { id: "usr-1", name: "Ada Lovelace", email: "ada@example.com", passwordHash: defaultPasswordHash, avatar: "/avatars/fox.webp", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() },
+      { id: "usr-2", name: "Alan Turing", email: "alan@example.com", passwordHash: defaultPasswordHash, avatar: "/avatars/tiger.webp", status: "offline", lastSeen: new Date(Date.now() - 36e5).toISOString() },
+      { id: "usr-3", name: "Grace Hopper", email: "grace@example.com", passwordHash: defaultPasswordHash, avatar: "/avatars/panda.webp", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() },
+      { id: "usr-4", name: "Alex Morgan", email: "alex@example.com", passwordHash: defaultPasswordHash, avatar: "/avatars/koala.webp", status: "online", lastSeen: (/* @__PURE__ */ new Date()).toISOString() }
     ];
     for (const u of defaultUsers) {
       this.memUsers.push(u);
@@ -127,7 +127,7 @@ class DbService {
   static {
     // --- USER OPERATIONS ---
     this.defaultPrefs = {
-      theme: "system",
+      theme: "light",
       accentColor: null,
       fontSize: "medium",
       readReceiptsEnabled: true,

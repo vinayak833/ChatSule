@@ -326,7 +326,7 @@ export default function Sidebar() {
   }
       <div className="px-4 py-3 space-y-2 border-b border-slate-200/40 dark:border-white/10 bg-white/20 dark:bg-slate-900/20 backdrop-blur-sm">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 dark:text-slate-400 z-10 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}

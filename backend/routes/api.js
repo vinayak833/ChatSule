@@ -48,7 +48,7 @@ router.get("/auth/demo-accounts", (req, res) => {
         name: "Ada Lovelace",
         email: "ada@example.com",
         password: "password123",
-        avatar: "https://images.avataranimals.com/animals/transparent/fox.webp",
+        avatar: "/avatars/fox.webp",
         bio: "First computer programmer & mathematics enthusiast."
       },
       {
@@ -56,7 +56,7 @@ router.get("/auth/demo-accounts", (req, res) => {
         name: "Alan Turing",
         email: "alan@example.com",
         password: "password123",
-        avatar: "https://images.avataranimals.com/animals/transparent/tiger.webp",
+        avatar: "/avatars/tiger.webp",
         bio: "Pioneer in artificial intelligence and computer science."
       },
       {
@@ -64,7 +64,7 @@ router.get("/auth/demo-accounts", (req, res) => {
         name: "Grace Hopper",
         email: "grace@example.com",
         password: "password123",
-        avatar: "https://images.avataranimals.com/animals/transparent/panda.webp",
+        avatar: "/avatars/panda.webp",
         bio: "Compiler inventor & distributed systems visionary."
       }
     ]

@@ -1,13 +1,13 @@
 export const ANIMAL_AVATARS = [
-  { id: "fox", name: "Fox", url: "https://images.avataranimals.com/animals/transparent/fox.webp" },
-  { id: "panda", name: "Panda", url: "https://images.avataranimals.com/animals/transparent/panda.webp" },
-  { id: "tiger", name: "Tiger", url: "https://images.avataranimals.com/animals/transparent/tiger.webp" },
-  { id: "koala", name: "Koala", url: "https://images.avataranimals.com/animals/transparent/koala.webp" },
-  { id: "lion", name: "Lion", url: "https://images.avataranimals.com/animals/transparent/lion.webp" },
-  { id: "bear", name: "Bear", url: "https://images.avataranimals.com/animals/transparent/bear.webp" },
-  { id: "rabbit", name: "Rabbit", url: "https://images.avataranimals.com/animals/transparent/rabbit.webp" },
-  { id: "cat", name: "Cat", url: "https://images.avataranimals.com/animals/transparent/cat.webp" },
-  { id: "dog", name: "Dog", url: "https://images.avataranimals.com/animals/transparent/dog.webp" },
+  { id: "fox", name: "Fox", url: "/avatars/fox.webp" },
+  { id: "panda", name: "Panda", url: "/avatars/panda.webp" },
+  { id: "tiger", name: "Tiger", url: "/avatars/tiger.webp" },
+  { id: "koala", name: "Koala", url: "/avatars/koala.webp" },
+  { id: "lion", name: "Lion", url: "/avatars/lion.webp" },
+  { id: "bear", name: "Bear", url: "/avatars/bear.webp" },
+  { id: "rabbit", name: "Rabbit", url: "/avatars/rabbit.webp" },
+  { id: "cat", name: "Cat", url: "/avatars/cat.webp" },
+  { id: "dog", name: "Dog", url: "/avatars/dog.webp" },
 ];
 
 export const ANIMAL_AVATAR_URLS = ANIMAL_AVATARS.map((a) => a.url);

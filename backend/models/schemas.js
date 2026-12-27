@@ -8,7 +8,7 @@ const UserSchema = new mongoose.Schema({
   status: { type: String, enum: ["online", "offline"], default: "offline" },
   lastSeen: { type: Date, default: Date.now },
   preferences: {
-    theme: { type: String, enum: ["light", "dark", "system"], default: "system" },
+    theme: { type: String, enum: ["light", "dark", "system"], default: "light" },
     accentColor: { type: String, default: null },
     fontSize: { type: String, enum: ["small", "medium", "large"], default: "medium" },
     readReceiptsEnabled: { type: Boolean, default: true },

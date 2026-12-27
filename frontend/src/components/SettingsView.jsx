@@ -74,7 +74,7 @@ export default function SettingsView() {
   const [isLoadingSessions, setIsLoadingSessions] = useState(false);
 
   // Appearance Tab state
-  const [themePref, setThemePref] = useState("system");
+  const [themePref, setThemePref] = useState("light");
   const [accentColor, setAccentColor] = useState("indigo");
   const [fontSize, setFontSize] = useState("medium");
 

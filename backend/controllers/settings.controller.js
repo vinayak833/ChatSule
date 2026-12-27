@@ -376,7 +376,7 @@ const getAppearanceSettings = async (req, res, next) => {
     res.json({
       success: true,
       appearance: {
-        theme: user.preferences?.theme ?? "system",
+        theme: user.preferences?.theme ?? "light",
         accentColor: user.preferences?.accentColor ?? null,
         fontSize: user.preferences?.fontSize ?? "medium"
       }

@@ -50,7 +50,7 @@ export const accentPresets = {
 
 export const useUIStore = create((set, get) => ({
   isDarkMode: localStorage.getItem('theme') === 'dark',
-  themePref: localStorage.getItem('theme_pref') || 'system',
+  themePref: localStorage.getItem('theme_pref') || 'light',
   accentColor: localStorage.getItem('accent_color') || 'indigo',
   fontSize: localStorage.getItem('font_size') || 'medium',
   notificationsEnabled: localStorage.getItem('notifications_enabled') !== 'false',
