@@ -70,8 +70,6 @@ export default function SettingsView() {
   const [backupCodes, setBackupCodes] = useState([]);
   const [backupCodesSaved, setBackupCodesSaved] = useState(false);
   const [isEnabling2FA, setIsEnabling2FA] = useState(false);
-  const [sessions, setSessions] = useState([]);
-  const [isLoadingSessions, setIsLoadingSessions] = useState(false);
 
   // Appearance Tab state
   const [themePref, setThemePref] = useState("light");
@@ -135,8 +133,6 @@ export default function SettingsView() {
         if (data.success) setAutoDownload(data.autoDownloadMedia);
       });
 
-    fetchSessions();
-
     if (user) {
       setTwoFactorActive(!!user.twoFactorEnabled);
     }
@@ -144,17 +140,6 @@ export default function SettingsView() {
       setPushPermission(Notification.permission);
     }
   }, [token, user]);
-
-  const fetchSessions = () => {
-    setIsLoadingSessions(true);
-    fetch("/api/settings/sessions", { headers: getAuthHeader() })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) setSessions(data.sessions);
-        setIsLoadingSessions(false);
-      })
-      .catch(() => setIsLoadingSessions(false));
-  };
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -423,38 +408,6 @@ export default function SettingsView() {
     }
   };
 
-  const handleRevokeSession = async (id) => {
-    try {
-      const res = await fetch(`/api/settings/sessions/${id}`, {
-        method: "DELETE",
-        headers: getAuthHeader()
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.message);
-      setSessions((prev) => prev.filter((s) => s.id !== id));
-      showToast("Session revoked successfully.");
-    } catch (err) {
-      showToast(err.message, "error");
-    }
-  };
-
-  const handleRevokeAllSessions = async () => {
-    if (!confirm("Are you sure you want to sign out of all other active sessions?")) return;
-    try {
-      const res = await fetch("/api/settings/sessions", {
-        method: "DELETE",
-        headers: getAuthHeader()
-      });
-      const data = await res.json();
-      if (data.success) {
-        showToast("All other sessions signed out.");
-        fetchSessions();
-      }
-    } catch {
-      showToast("Failed to revoke other sessions", "error");
-    }
-  };
-
   const handleToggleTheme = (theme) => {
     setThemePref(theme);
     useUIStore.getState().setThemePref(theme);
@@ -606,7 +559,7 @@ export default function SettingsView() {
             {[
               { id: "profile", label: "User Profile", icon: UserIcon, desc: "Avatars, emails & passwords" },
               { id: "notifications", label: "Notifications", icon: Bell, desc: "Mutes, sounds & rules" },
-              { id: "privacy", label: "Privacy & Security", icon: Shield, desc: "2FA, blocked users & sessions" },
+              { id: "privacy", label: "Privacy & Security", icon: Shield, desc: "2FA & blocked users" },
               { id: "appearance", label: "Appearance", icon: Palette, desc: "Themes, sizes & accents" },
               { id: "data", label: "Data & Storage", icon: HardDrive, desc: "Exports, downloads & clearing" }
             ].map((tab) => {
@@ -738,10 +691,6 @@ export default function SettingsView() {
                 handleVerify2FA={handleVerify2FA}
                 handleDisable2FA={handleDisable2FA}
                 handleUnblockUser={handleUnblockUser}
-                sessions={sessions}
-                isLoadingSessions={isLoadingSessions}
-                handleRevokeSession={handleRevokeSession}
-                handleRevokeAllSessions={handleRevokeAllSessions}
                 showToast={showToast}
               />
             )}

@@ -2,11 +2,7 @@ import React from "react";
 import {
   Shield,
   Check,
-  UserMinus,
-  Laptop,
-  Smartphone,
-  Trash2,
-  RefreshCw
+  UserMinus
 } from "lucide-react";
 
 export default function PrivacyTab({
@@ -27,17 +23,13 @@ export default function PrivacyTab({
   handleVerify2FA,
   handleDisable2FA,
   handleUnblockUser,
-  sessions,
-  isLoadingSessions,
-  handleRevokeSession,
-  handleRevokeAllSessions,
   showToast
 }) {
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight">Privacy & Security</h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">Protect account boundaries with 2FA, session list auditing & bidirection block constraints</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Protect account boundaries with 2FA & bidirectional block constraints</p>
       </div>
 
       {/* Block 1: Read receipts and seen status */}
@@ -211,81 +203,6 @@ export default function PrivacyTab({
                 >
                   Unblock
                 </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Block 4: Active Session Auditing */}
-      <div className="glass-surface border border-white/40 dark:border-white/10 rounded-3xl p-6 shadow-xl backdrop-blur-xl space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <Laptop className="h-5 w-5 text-indigo-500 mt-0.5" />
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">Active Device Sessions</h3>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 leading-tight">Manage and audit all browser tabs & hardware endpoints signed in</p>
-            </div>
-          </div>
-          {sessions.length > 1 && (
-            <button
-              type="button"
-              onClick={handleRevokeAllSessions}
-              className="text-[10px] font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer btn-spring"
-            >
-              Sign Out All Others
-            </button>
-          )}
-        </div>
-
-        {isLoadingSessions ? (
-          <div className="p-8 text-center text-xs text-slate-400">
-            <RefreshCw className="h-4 w-4 animate-spin mx-auto mb-2 text-indigo-500" />
-            Fetching sessions list...
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            {sessions.map((s) => (
-              <div
-                key={s.id}
-                className={`p-3 rounded-2xl border flex items-start justify-between gap-4 glass-surface transition ${
-                  s.isCurrent
-                    ? "border-indigo-500/40 bg-gradient-to-r from-blue-600/10 via-indigo-600/15 to-indigo-600/10 shadow-sm"
-                    : "border-white/20 dark:border-white/10"
-                }`}
-              >
-                <div className="flex gap-2.5">
-                  <div className="p-2 rounded-xl glass-surface border border-white/30 dark:border-white/10 mt-0.5 shadow-xs">
-                    {s.deviceInfo.toLowerCase().includes("mobi") ? (
-                      <Smartphone className="h-4 w-4 text-slate-500" />
-                    ) : (
-                      <Laptop className="h-4 w-4 text-slate-500" />
-                    )}
-                  </div>
-                  <div className="text-xs overflow-hidden">
-                    <div className="font-bold text-slate-800 dark:text-slate-200 truncate flex items-center gap-1.5">
-                      <span className="truncate">{s.deviceInfo}</span>
-                      {s.isCurrent && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[8px] font-extrabold uppercase tracking-wide">
-                          Current
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-[10px] text-slate-400 dark:text-slate-500 leading-tight font-mono mt-0.5">
-                      IP: {s.ipAddress} • Last Active: {new Date(s.lastActiveAt).toLocaleTimeString()}
-                    </div>
-                  </div>
-                </div>
-                {!s.isCurrent && (
-                  <button
-                    type="button"
-                    onClick={() => handleRevokeSession(s.id)}
-                    className="p-1.5 hover:bg-rose-500/10 rounded-xl text-slate-400 hover:text-rose-600 dark:hover:bg-rose-950/20 transition-all shrink-0 cursor-pointer btn-spring"
-                    title="Sign Out Session"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                )}
               </div>
             ))}
           </div>
